@@ -1,0 +1,104 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 13%;
+    --foreground: 0 0% 98%;
+
+    --card: 0 0% 16%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 0 0% 13%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 0 0% 13%;
+    --primary-foreground: 0 0% 98%;
+
+    --secondary: 0 68% 56%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 0 0% 27%;
+    --muted-foreground: 0 0% 70%;
+
+    --accent: 0 0% 19%;
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 0 68% 56%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 0 0% 13%;
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 0 0% 13%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 0 68% 56%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 0 0% 19%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 0 0% 98%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-ctdavid-dark text-ctdavid-white;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold tracking-tight;
+  }
+
+  h1 {
+    @apply text-3xl md:text-4xl;
+  }
+
+  h2 {
+    @apply text-2xl md:text-3xl;
+  }
+
+  h3 {
+    @apply text-xl md:text-2xl;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-ctdavid-red hover:bg-ctdavid-red/80 text-white rounded-md py-2 px-4 transition-colors;
+  }
+  
+  .btn-secondary {
+    @apply bg-ctdavid-gray hover:bg-ctdavid-gray/80 text-white rounded-md py-2 px-4 transition-colors;
+  }
+  
+  .card-stats {
+    @apply bg-ctdavid-black/50 border border-ctdavid-gray/20 rounded-lg p-4 shadow-md;
+  }
+  
+  .data-grid {
+    @apply w-full border border-ctdavid-gray/20 rounded-lg overflow-hidden;
+  }
+  
+  .data-grid-header {
+    @apply bg-ctdavid-gray text-ctdavid-white font-medium p-3;
+  }
+  
+  .data-grid-row {
+    @apply border-b border-ctdavid-gray/20 hover:bg-ctdavid-black/20 transition-colors;
+  }
+  
+  .data-grid-cell {
+    @apply p-3;
+  }
+}
