@@ -14,7 +14,271 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      alunos: {
+        Row: {
+          created_at: string
+          data_cadastro: string
+          data_matricula: string
+          data_nascimento: string
+          email: string | null
+          graduacao: string | null
+          id: string
+          id_ct: string
+          nome: string
+          professor_id: string | null
+          professor_nome: string | null
+          status: string
+          telefone: string | null
+          turma_id: string | null
+          turma_nome: string | null
+          updated_at: string
+          valor_mensalidade: number
+        }
+        Insert: {
+          created_at?: string
+          data_cadastro?: string
+          data_matricula?: string
+          data_nascimento: string
+          email?: string | null
+          graduacao?: string | null
+          id?: string
+          id_ct: string
+          nome: string
+          professor_id?: string | null
+          professor_nome?: string | null
+          status?: string
+          telefone?: string | null
+          turma_id?: string | null
+          turma_nome?: string | null
+          updated_at?: string
+          valor_mensalidade?: number
+        }
+        Update: {
+          created_at?: string
+          data_cadastro?: string
+          data_matricula?: string
+          data_nascimento?: string
+          email?: string | null
+          graduacao?: string | null
+          id?: string
+          id_ct?: string
+          nome?: string
+          professor_id?: string | null
+          professor_nome?: string | null
+          status?: string
+          telefone?: string | null
+          turma_id?: string | null
+          turma_nome?: string | null
+          updated_at?: string
+          valor_mensalidade?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alunos_professor_id_fkey"
+            columns: ["professor_id"]
+            isOneToOne: false
+            referencedRelation: "professores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alunos_turma_id_fkey"
+            columns: ["turma_id"]
+            isOneToOne: false
+            referencedRelation: "turmas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mensalidades: {
+        Row: {
+          aluno_id: string | null
+          aluno_nome: string | null
+          ano: number
+          created_at: string
+          data_pagamento: string | null
+          data_vencimento: string
+          desconto: number | null
+          forma_pagamento: string | null
+          id: string
+          id_ct: string
+          mes: number
+          status_pagamento: string
+          updated_at: string
+          valor: number
+          valor_final: number
+        }
+        Insert: {
+          aluno_id?: string | null
+          aluno_nome?: string | null
+          ano: number
+          created_at?: string
+          data_pagamento?: string | null
+          data_vencimento: string
+          desconto?: number | null
+          forma_pagamento?: string | null
+          id?: string
+          id_ct: string
+          mes: number
+          status_pagamento?: string
+          updated_at?: string
+          valor?: number
+          valor_final?: number
+        }
+        Update: {
+          aluno_id?: string | null
+          aluno_nome?: string | null
+          ano?: number
+          created_at?: string
+          data_pagamento?: string | null
+          data_vencimento?: string
+          desconto?: number | null
+          forma_pagamento?: string | null
+          id?: string
+          id_ct?: string
+          mes?: number
+          status_pagamento?: string
+          updated_at?: string
+          valor?: number
+          valor_final?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mensalidades_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      produtos_vendidos: {
+        Row: {
+          created_at: string
+          data_venda: string
+          id: string
+          id_ct: string
+          produto: string
+          quantidade: number
+          updated_at: string
+          valor: number
+        }
+        Insert: {
+          created_at?: string
+          data_venda?: string
+          id?: string
+          id_ct: string
+          produto: string
+          quantidade?: number
+          updated_at?: string
+          valor?: number
+        }
+        Update: {
+          created_at?: string
+          data_venda?: string
+          id?: string
+          id_ct?: string
+          produto?: string
+          quantidade?: number
+          updated_at?: string
+          valor?: number
+        }
+        Relationships: []
+      }
+      professores: {
+        Row: {
+          created_at: string
+          data_contratacao: string
+          email: string
+          especialidade: string
+          id: string
+          id_ct: string
+          nome: string
+          percentual: number
+          status: string
+          telefone: string
+          turmas: string[] | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          data_contratacao?: string
+          email: string
+          especialidade: string
+          id?: string
+          id_ct: string
+          nome: string
+          percentual?: number
+          status?: string
+          telefone: string
+          turmas?: string[] | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data_contratacao?: string
+          email?: string
+          especialidade?: string
+          id?: string
+          id_ct?: string
+          nome?: string
+          percentual?: number
+          status?: string
+          telefone?: string
+          turmas?: string[] | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      turmas: {
+        Row: {
+          capacidade_maxima: number
+          created_at: string
+          dias: string[]
+          horario: string
+          id: string
+          id_ct: string
+          nivel: string
+          nome: string
+          professor_id: string | null
+          professor_nome: string | null
+          updated_at: string
+        }
+        Insert: {
+          capacidade_maxima?: number
+          created_at?: string
+          dias?: string[]
+          horario: string
+          id?: string
+          id_ct: string
+          nivel: string
+          nome: string
+          professor_id?: string | null
+          professor_nome?: string | null
+          updated_at?: string
+        }
+        Update: {
+          capacidade_maxima?: number
+          created_at?: string
+          dias?: string[]
+          horario?: string
+          id?: string
+          id_ct?: string
+          nivel?: string
+          nome?: string
+          professor_id?: string | null
+          professor_nome?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "turmas_professor_id_fkey"
+            columns: ["professor_id"]
+            isOneToOne: false
+            referencedRelation: "professores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
