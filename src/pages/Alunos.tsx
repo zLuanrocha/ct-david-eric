@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { Layout } from "@/components/layout/Layout";
-import { Search, User, Edit, Trash2, Filter, Plus } from "lucide-react";
+import { Search, User, Edit, Trash2, Filter, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { AlunoForm } from "@/components/alunos/AlunoForm";
+import { ImportDialog } from "@/components/alunos/ImportDialog";
 import { useAppData } from "@/hooks/useAppData";
 import { Aluno } from "@/types";
 import { useToast } from "@/hooks/use-toast";
@@ -23,6 +24,7 @@ export default function Alunos() {
   const [turmaFiltro, setTurmaFiltro] = useState("Todas");
   const [isAddingAluno, setIsAddingAluno] = useState(false);
   const [selectedAluno, setSelectedAluno] = useState<Aluno | null>(null);
+  const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
   const { alunos, professores, turmas, addAluno, setAlunos } = useAppData();
   const { toast } = useToast();
 
@@ -75,6 +77,17 @@ export default function Alunos() {
       title: "Aluno excluído",
       description: "O aluno foi excluído com sucesso.",
       variant: "destructive",
+    });
+  };
+
+  const handleImport = (alunos: Omit<Aluno, 'id' | 'id_ct' | 'dataCadastro'>[]) => {
+    alunos.forEach(alunoData => {
+      addAluno(alunoData);
+    });
+    
+    toast({
+      title: "Importação concluída",
+      description: `${alunos.length} aluno(s) importado(s) com sucesso.`,
     });
   };
 
@@ -170,15 +183,28 @@ export default function Alunos() {
                 </div>
               </div>
               
-              <Button 
-                onClick={() => setIsAddingAluno(true)}
-                className="bg-ctdavid-red hover:bg-ctdavid-red/80 text-white w-full md:w-auto"
-                disabled={professores.length === 0}
-                title={professores.length === 0 ? "Cadastre um professor primeiro" : ""}
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                Novo Aluno
-              </Button>
+              <div className="flex gap-2 w-full md:w-auto">
+                <Button 
+                  onClick={() => setIsImportDialogOpen(true)}
+                  variant="outline"
+                  className="flex-1 md:flex-none"
+                  disabled={professores.length === 0}
+                  title={professores.length === 0 ? "Cadastre um professor primeiro" : ""}
+                >
+                  <Upload className="mr-2 h-4 w-4" />
+                  Importar Planilha
+                </Button>
+                
+                <Button 
+                  onClick={() => setIsAddingAluno(true)}
+                  className="bg-ctdavid-red hover:bg-ctdavid-red/80 text-white flex-1 md:flex-none"
+                  disabled={professores.length === 0}
+                  title={professores.length === 0 ? "Cadastre um professor primeiro" : ""}
+                >
+                  <Plus className="mr-2 h-4 w-4" />
+                  Novo Aluno
+                </Button>
+              </div>
             </div>
             
             {professores.length === 0 ? (
@@ -261,6 +287,15 @@ export default function Alunos() {
           </>
         )}
       </div>
+
+      <ImportDialog
+        open={isImportDialogOpen}
+        onOpenChange={setIsImportDialogOpen}
+        professores={professores}
+        turmas={turmas}
+        onImport={handleImport}
+        existingAlunos={alunos}
+      />
     </Layout>
   );
 }
