@@ -16,7 +16,7 @@ export default function Dashboard() {
   const [filtroMes, setFiltroMes] = useState(currentDate.getMonth() + 1);
   const [filtroAno, setFiltroAno] = useState(currentDate.getFullYear());
   
-  const { getDashboardStats, mensalidades, alunos, professores } = useAppData();
+  const { getDashboardStats, mensalidades, alunos, professores, loading } = useAppData();
   const stats = getDashboardStats(filtroMes, filtroAno);
 
   // Dados para gráficos

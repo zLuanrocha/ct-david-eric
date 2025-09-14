@@ -36,7 +36,7 @@ export default function Mensalidades() {
   const [isAddingPagamento, setIsAddingPagamento] = useState(false);
   const [editingMensalidade, setEditingMensalidade] = useState<Mensalidade | null>(null);
   const [selectedAlunoForPayment, setSelectedAlunoForPayment] = useState<Aluno | null>(null);
-  const { alunos, mensalidades, registrarPagamento, updateMensalidade, deleteMensalidade } = useAppData();
+  const { alunos, mensalidades, loading, registrarPagamento, updateMensalidade, deleteMensalidade } = useAppData();
   const { toast } = useToast();
 
   // Filtros reativos com useMemo para otimização

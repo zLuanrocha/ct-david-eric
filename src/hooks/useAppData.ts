@@ -1,55 +1,137 @@
 
 import { useState, useEffect } from 'react';
 import { Turma, Aluno, Mensalidade, ProdutoVendido, Professor, DashboardStats } from '@/types';
-
-// Mock data - em produção isso viria de uma API/Supabase
-const mockTurmas: Turma[] = [
-  { 
-    id: '1', 
-    nome: 'Muay Thai Manhã', 
-    professorId: '1', 
-    professorNome: 'Carlos Silva', 
-    dias: ['Segunda-feira', 'Quarta-feira', 'Sexta-feira'], 
-    horario: '07:00', 
-    nivel: 'Iniciante',
-    capacidadeMaxima: 20,
-    id_ct: 'ct1' 
-  },
-  { 
-    id: '2', 
-    nome: 'Jiu-Jitsu Noite', 
-    professorId: '2', 
-    professorNome: 'Ana Rodrigues', 
-    dias: ['Terça-feira', 'Quinta-feira'], 
-    horario: '19:30', 
-    nivel: 'Avançado',
-    capacidadeMaxima: 15,
-    id_ct: 'ct1' 
-  },
-];
-
-const mockAlunos: Aluno[] = [
-  { id: '1', nome: 'Ana Silva', dataNascimento: '1990-05-15', dataMatricula: '2024-01-15', professorId: '1', professorNome: 'Carlos Silva', turmaId: '1', turmaNome: 'Muay Thai Manhã', valorMensalidade: 120, email: 'ana@email.com', telefone: '(11) 99999-1111', status: 'Ativo', dataCadastro: '2024-01-15', id_ct: 'ct1' },
-  { id: '2', nome: 'Bruno Santos', dataNascimento: '1985-08-22', dataMatricula: '2024-02-10', professorId: '2', professorNome: 'Ana Rodrigues', turmaId: '2', turmaNome: 'Jiu-Jitsu Noite', valorMensalidade: 140, email: 'bruno@email.com', telefone: '(11) 99999-2222', status: 'Ativo', dataCadastro: '2024-02-10', id_ct: 'ct1' },
-];
-
-const mockProfessores: Professor[] = [
-  { id: '1', nome: 'Carlos Silva', email: 'carlos@ctdavid.com', telefone: '(11) 99999-0001', especialidade: 'Muay Thai', percentual: 40, turmas: ['1'], dataContratacao: '2022-06-15', status: 'Ativo', id_ct: 'ct1' },
-  { id: '2', nome: 'Ana Rodrigues', email: 'ana@ctdavid.com', telefone: '(11) 99999-0002', especialidade: 'Jiu-Jitsu', percentual: 45, turmas: ['2'], dataContratacao: '2021-11-10', status: 'Ativo', id_ct: 'ct1' },
-];
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 
 const getCurrentMonth = () => new Date().getMonth() + 1;
 const getCurrentYear = () => new Date().getFullYear();
 
 export function useAppData() {
-  const [turmas, setTurmas] = useState<Turma[]>(mockTurmas);
-  const [alunos, setAlunos] = useState<Aluno[]>(mockAlunos);
-  const [professores, setProfessores] = useState<Professor[]>(mockProfessores);
+  const { user } = useAuth();
+  const [turmas, setTurmas] = useState<Turma[]>([]);
+  const [alunos, setAlunos] = useState<Aluno[]>([]);
+  const [professores, setProfessores] = useState<Professor[]>([]);
   const [mensalidades, setMensalidades] = useState<Mensalidade[]>([]);
-  const [produtosVendidos] = useState<ProdutoVendido[]>([
-    { id: '1', produto: 'Luva de Boxe', valor: 150, dataVenda: '2024-06-05', quantidade: 2, id_ct: 'ct1' },
-    { id: '2', produto: 'Kimono', valor: 200, dataVenda: '2024-06-08', quantidade: 1, id_ct: 'ct1' },
-  ]);
+  const [produtosVendidos, setProdutosVendidos] = useState<ProdutoVendido[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Carregar dados do Supabase
+  useEffect(() => {
+    if (!user) return;
+
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        
+        // Carregar todos os dados em paralelo
+        const [
+          { data: professoresData },
+          { data: turmasData },
+          { data: alunosData },
+          { data: mensalidadesData },
+          { data: produtosData }
+        ] = await Promise.all([
+          supabase.from('professores').select('*'),
+          supabase.from('turmas').select('*'),
+          supabase.from('alunos').select('*'),
+          supabase.from('mensalidades').select('*'),
+          supabase.from('produtos_vendidos').select('*')
+        ]);
+
+        // Mapear dados para o formato esperado
+        if (professoresData) {
+          const professoresMapped = professoresData.map(p => ({
+            id: p.id,
+            nome: p.nome,
+            email: p.email,
+            telefone: p.telefone,
+            especialidade: p.especialidade,
+            percentual: Number(p.percentual),
+            turmas: p.turmas || [],
+            dataContratacao: p.data_contratacao,
+            status: p.status as "Ativo" | "Inativo",
+            id_ct: p.id_ct
+          }));
+          setProfessores(professoresMapped);
+        }
+
+        if (turmasData) {
+          const turmasMapped = turmasData.map(t => ({
+            id: t.id,
+            nome: t.nome,
+            professorId: t.professor_id,
+            professorNome: t.professor_nome,
+            dias: t.dias,
+            horario: t.horario,
+            nivel: t.nivel as "Iniciante" | "Intermediário" | "Avançado",
+            capacidadeMaxima: t.capacidade_maxima,
+            id_ct: t.id_ct
+          }));
+          setTurmas(turmasMapped);
+        }
+
+        if (alunosData) {
+          const alunosMapped = alunosData.map(a => ({
+            id: a.id,
+            nome: a.nome,
+            dataNascimento: a.data_nascimento,
+            dataMatricula: a.data_matricula,
+            professorId: a.professor_id,
+            professorNome: a.professor_nome,
+            turmaId: a.turma_id,
+            turmaNome: a.turma_nome,
+            valorMensalidade: Number(a.valor_mensalidade),
+            email: a.email,
+            telefone: a.telefone,
+            status: a.status as "Ativo" | "Inativo",
+            graduacao: a.graduacao,
+            dataCadastro: a.data_cadastro,
+            id_ct: a.id_ct
+          }));
+          setAlunos(alunosMapped);
+        }
+
+        if (mensalidadesData) {
+          const mensalidadesMapped = mensalidadesData.map(m => ({
+            id: m.id,
+            alunoId: m.aluno_id,
+            alunoNome: m.aluno_nome,
+            mes: m.mes,
+            ano: m.ano,
+            valor: Number(m.valor),
+            valorFinal: Number(m.valor_final),
+            statusPagamento: m.status_pagamento as "Pago" | "Pendente" | "Atrasado",
+            dataPagamento: m.data_pagamento,
+            dataVencimento: m.data_vencimento,
+            formaPagamento: m.forma_pagamento,
+            desconto: m.desconto ? Number(m.desconto) : undefined,
+            id_ct: m.id_ct
+          }));
+          setMensalidades(mensalidadesMapped);
+        }
+
+        if (produtosData) {
+          const produtosMapped = produtosData.map(p => ({
+            id: p.id,
+            produto: p.produto,
+            valor: Number(p.valor),
+            dataVenda: p.data_venda,
+            quantidade: p.quantidade,
+            id_ct: p.id_ct
+          }));
+          setProdutosVendidos(produtosMapped);
+        }
+
+      } catch (error) {
+        console.error('Erro ao carregar dados:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
+  }, [user]);
 
   // Gerar mensalidades automaticamente baseado na data de matrícula
   useEffect(() => {
@@ -158,83 +240,259 @@ export function useAppData() {
     };
   };
 
-  const addTurma = (turma: Omit<Turma, 'id' | 'id_ct'>) => {
-    const professor = professores.find(p => p.id === turma.professorId);
-    const newTurma: Turma = {
-      ...turma,
-      id: `turma_${Date.now()}`,
-      professorNome: professor?.nome,
-      id_ct: 'ct1'
-    };
-    setTurmas(prev => [...prev, newTurma]);
-  };
+  const addTurma = async (turma: Omit<Turma, 'id' | 'id_ct'>) => {
+    if (!user) return;
+    
+    try {
+      const professor = professores.find(p => p.id === turma.professorId);
+      
+      const { data, error } = await supabase
+        .from('turmas')
+        .insert({
+          nome: turma.nome,
+          professor_id: turma.professorId,
+          professor_nome: professor?.nome,
+          dias: turma.dias,
+          horario: turma.horario,
+          nivel: turma.nivel as "Iniciante" | "Intermediário" | "Avançado",
+          capacidade_maxima: turma.capacidadeMaxima,
+          id_ct: 'ct1'
+        })
+        .select()
+        .single();
 
-  const addAluno = (aluno: Omit<Aluno, 'id' | 'id_ct' | 'dataCadastro'>) => {
-    const professor = professores.find(p => p.id === aluno.professorId);
-    const turma = turmas.find(t => t.id === aluno.turmaId);
-    
-    const newAluno: Aluno = {
-      ...aluno,
-      id: `aluno_${Date.now()}`,
-      professorNome: professor?.nome,
-      turmaNome: turma?.nome,
-      dataCadastro: new Date().toISOString().split('T')[0],
-      id_ct: 'ct1'
-    };
-    setAlunos(prev => [...prev, newAluno]);
-    
-    // Gerar primeira mensalidade automaticamente (vence 30 dias após matrícula)
-    if (aluno.status === 'Ativo') {
-      const dataVencimento = new Date(aluno.dataMatricula);
-      dataVencimento.setDate(dataVencimento.getDate() + 30);
-      
-      const primeiraMensalidade: Mensalidade = {
-        id: `${newAluno.id}-1`,
-        alunoId: newAluno.id,
-        alunoNome: newAluno.nome,
-        mes: dataVencimento.getMonth() + 1,
-        ano: dataVencimento.getFullYear(),
-        valor: aluno.valorMensalidade,
-        valorFinal: aluno.valorMensalidade,
-        statusPagamento: 'Pendente',
-        dataVencimento: dataVencimento.toISOString().split('T')[0],
-        id_ct: 'ct1'
-      };
-      
-      setMensalidades(prev => [...prev, primeiraMensalidade]);
+      if (error) throw error;
+
+      if (data) {
+        const newTurma: Turma = {
+          id: data.id,
+          nome: data.nome,
+          professorId: data.professor_id,
+          professorNome: data.professor_nome,
+          dias: data.dias,
+          horario: data.horario,
+          nivel: data.nivel as "Iniciante" | "Intermediário" | "Avançado",
+          capacidadeMaxima: data.capacidade_maxima,
+          id_ct: data.id_ct
+        };
+        setTurmas(prev => [...prev, newTurma]);
+      }
+    } catch (error) {
+      console.error('Erro ao adicionar turma:', error);
     }
   };
 
-  const addProfessor = (professor: Omit<Professor, 'id' | 'id_ct' | 'turmas'>) => {
-    const newProfessor: Professor = {
-      ...professor,
-      id: `professor_${Date.now()}`,
-      turmas: [],
-      id_ct: 'ct1'
-    };
-    setProfessores(prev => [...prev, newProfessor]);
-  };
-
-  const updateMensalidade = (mensalidadeId: string, updates: Partial<Mensalidade>) => {
-    setMensalidades(prev => prev.map(m => 
-      m.id === mensalidadeId ? { ...m, ...updates } : m
-    ));
-  };
-
-  const deleteMensalidade = (mensalidadeId: string) => {
-    setMensalidades(prev => prev.filter(m => m.id !== mensalidadeId));
-  };
-
-  const registrarPagamento = (mensalidadeId: string, formaPagamento: string) => {
-    setMensalidades(prev => {
-      const mensalidadesPrev = prev.map(m => 
-        m.id === mensalidadeId 
-          ? { ...m, statusPagamento: 'Pago' as const, dataPagamento: new Date().toISOString().split('T')[0], formaPagamento }
-          : m
-      );
+  const addAluno = async (aluno: Omit<Aluno, 'id' | 'id_ct' | 'dataCadastro'>) => {
+    if (!user) return;
+    
+    try {
+      const professor = professores.find(p => p.id === aluno.professorId);
+      const turma = turmas.find(t => t.id === aluno.turmaId);
       
-      // Encontrar a mensalidade que foi paga
-      const mensalidadePaga = mensalidadesPrev.find(m => m.id === mensalidadeId);
+      const { data, error } = await supabase
+        .from('alunos')
+        .insert({
+          nome: aluno.nome,
+          data_nascimento: aluno.dataNascimento,
+          data_matricula: aluno.dataMatricula,
+          professor_id: aluno.professorId,
+          professor_nome: professor?.nome,
+          turma_id: aluno.turmaId,
+          turma_nome: turma?.nome,
+          valor_mensalidade: aluno.valorMensalidade,
+          email: aluno.email,
+          telefone: aluno.telefone,
+          status: aluno.status as "Ativo" | "Inativo",
+          graduacao: aluno.graduacao,
+          id_ct: 'ct1'
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      if (data) {
+        const newAluno: Aluno = {
+          id: data.id,
+          nome: data.nome,
+          dataNascimento: data.data_nascimento,
+          dataMatricula: data.data_matricula,
+          professorId: data.professor_id,
+          professorNome: data.professor_nome,
+          turmaId: data.turma_id,
+          turmaNome: data.turma_nome,
+          valorMensalidade: Number(data.valor_mensalidade),
+          email: data.email,
+          telefone: data.telefone,
+          status: data.status as "Ativo" | "Inativo",
+          graduacao: data.graduacao,
+          dataCadastro: data.data_cadastro,
+          id_ct: data.id_ct
+        };
+        setAlunos(prev => [...prev, newAluno]);
+
+        // Gerar primeira mensalidade automaticamente
+        if (aluno.status === 'Ativo') {
+          const dataVencimento = new Date(aluno.dataMatricula);
+          dataVencimento.setDate(dataVencimento.getDate() + 30);
+          
+          const { data: mensalidadeData } = await supabase
+            .from('mensalidades')
+            .insert({
+              aluno_id: data.id,
+              aluno_nome: data.nome,
+              mes: dataVencimento.getMonth() + 1,
+              ano: dataVencimento.getFullYear(),
+              valor: aluno.valorMensalidade,
+              valor_final: aluno.valorMensalidade,
+              status_pagamento: 'Pendente',
+              data_vencimento: dataVencimento.toISOString().split('T')[0],
+              id_ct: 'ct1'
+            })
+            .select()
+            .single();
+
+          if (mensalidadeData) {
+            const novaMensalidade: Mensalidade = {
+              id: mensalidadeData.id,
+              alunoId: mensalidadeData.aluno_id,
+              alunoNome: mensalidadeData.aluno_nome,
+              mes: mensalidadeData.mes,
+              ano: mensalidadeData.ano,
+              valor: Number(mensalidadeData.valor),
+              valorFinal: Number(mensalidadeData.valor_final),
+              statusPagamento: mensalidadeData.status_pagamento as "Pago" | "Pendente" | "Atrasado",
+              dataPagamento: mensalidadeData.data_pagamento,
+              dataVencimento: mensalidadeData.data_vencimento,
+              formaPagamento: mensalidadeData.forma_pagamento,
+              desconto: mensalidadeData.desconto ? Number(mensalidadeData.desconto) : undefined,
+              id_ct: mensalidadeData.id_ct
+            };
+            setMensalidades(prev => [...prev, novaMensalidade]);
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Erro ao adicionar aluno:', error);
+    }
+  };
+
+  const addProfessor = async (professor: Omit<Professor, 'id' | 'id_ct' | 'turmas'>) => {
+    if (!user) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('professores')
+        .insert({
+          nome: professor.nome,
+          email: professor.email,
+          telefone: professor.telefone,
+          especialidade: professor.especialidade,
+          percentual: professor.percentual,
+          data_contratacao: professor.dataContratacao,
+          status: professor.status as "Ativo" | "Inativo",
+          turmas: [],
+          id_ct: 'ct1'
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      if (data) {
+        const newProfessor: Professor = {
+          id: data.id,
+          nome: data.nome,
+          email: data.email,
+          telefone: data.telefone,
+          especialidade: data.especialidade,
+          percentual: Number(data.percentual),
+          turmas: data.turmas || [],
+          dataContratacao: data.data_contratacao,
+          status: data.status as "Ativo" | "Inativo",
+          id_ct: data.id_ct
+        };
+        setProfessores(prev => [...prev, newProfessor]);
+      }
+    } catch (error) {
+      console.error('Erro ao adicionar professor:', error);
+    }
+  };
+
+  const updateMensalidade = async (mensalidadeId: string, updates: Partial<Mensalidade>) => {
+    if (!user) return;
+    
+    try {
+      const dbUpdates: any = {};
+      if (updates.statusPagamento) dbUpdates.status_pagamento = updates.statusPagamento;
+      if (updates.dataPagamento) dbUpdates.data_pagamento = updates.dataPagamento;
+      if (updates.formaPagamento) dbUpdates.forma_pagamento = updates.formaPagamento;
+      if (updates.valorFinal) dbUpdates.valor_final = updates.valorFinal;
+      if (updates.desconto !== undefined) dbUpdates.desconto = updates.desconto;
+
+      const { error } = await supabase
+        .from('mensalidades')
+        .update(dbUpdates)
+        .eq('id', mensalidadeId);
+
+      if (error) throw error;
+
+      setMensalidades(prev => prev.map(m => 
+        m.id === mensalidadeId ? { ...m, ...updates } : m
+      ));
+    } catch (error) {
+      console.error('Erro ao atualizar mensalidade:', error);
+    }
+  };
+
+  const deleteMensalidade = async (mensalidadeId: string) => {
+    if (!user) return;
+    
+    try {
+      const { error } = await supabase
+        .from('mensalidades')
+        .delete()
+        .eq('id', mensalidadeId);
+
+      if (error) throw error;
+
+      setMensalidades(prev => prev.filter(m => m.id !== mensalidadeId));
+    } catch (error) {
+      console.error('Erro ao deletar mensalidade:', error);
+    }
+  };
+
+  const registrarPagamento = async (mensalidadeId: string, formaPagamento: string) => {
+    if (!user) return;
+    
+    try {
+      const dataPagamento = new Date().toISOString().split('T')[0];
+      
+      // Atualizar mensalidade como paga
+      const { error: updateError } = await supabase
+        .from('mensalidades')
+        .update({
+          status_pagamento: 'Pago',
+          data_pagamento: dataPagamento,
+          forma_pagamento: formaPagamento
+        })
+        .eq('id', mensalidadeId);
+
+      if (updateError) throw updateError;
+
+      // Atualizar estado local
+      setMensalidades(prev => {
+        const mensalidadesPrev = prev.map(m => 
+          m.id === mensalidadeId 
+            ? { ...m, statusPagamento: 'Pago' as const, dataPagamento, formaPagamento }
+            : m
+        );
+        
+        return mensalidadesPrev;
+      });
+
+      // Encontrar a mensalidade paga para gerar próxima
+      const mensalidadePaga = mensalidades.find(m => m.id === mensalidadeId);
       if (mensalidadePaga) {
         const aluno = alunos.find(a => a.id === mensalidadePaga.alunoId);
         
@@ -245,36 +503,53 @@ export function useAppData() {
           proximaDataVencimento.setDate(proximaDataVencimento.getDate() + 30);
           
           // Verificar se já existe uma mensalidade para essa data
-          const jaExiste = mensalidadesPrev.some(m => 
+          const jaExiste = mensalidades.some(m => 
             m.alunoId === aluno.id && 
             m.dataVencimento === proximaDataVencimento.toISOString().split('T')[0]
           );
           
           if (!jaExiste) {
-            const proximoNumero = mensalidadesPrev
-              .filter(m => m.alunoId === aluno.id)
-              .length + 1;
-            
-            const proximaMensalidade: Mensalidade = {
-              id: `${aluno.id}-${proximoNumero}`,
-              alunoId: aluno.id,
-              alunoNome: aluno.nome,
-              mes: proximaDataVencimento.getMonth() + 1,
-              ano: proximaDataVencimento.getFullYear(),
-              valor: aluno.valorMensalidade,
-              valorFinal: aluno.valorMensalidade,
-              statusPagamento: 'Pendente',
-              dataVencimento: proximaDataVencimento.toISOString().split('T')[0],
-              id_ct: 'ct1'
-            };
-            
-            return [...mensalidadesPrev, proximaMensalidade];
+            const { data: proximaMensalidadeData } = await supabase
+              .from('mensalidades')
+              .insert({
+                aluno_id: aluno.id,
+                aluno_nome: aluno.nome,
+                mes: proximaDataVencimento.getMonth() + 1,
+                ano: proximaDataVencimento.getFullYear(),
+                valor: aluno.valorMensalidade,
+                valor_final: aluno.valorMensalidade,
+                status_pagamento: 'Pendente',
+                data_vencimento: proximaDataVencimento.toISOString().split('T')[0],
+                id_ct: 'ct1'
+              })
+              .select()
+              .single();
+
+            if (proximaMensalidadeData) {
+              const proximaMensalidade: Mensalidade = {
+                id: proximaMensalidadeData.id,
+                alunoId: proximaMensalidadeData.aluno_id,
+                alunoNome: proximaMensalidadeData.aluno_nome,
+                mes: proximaMensalidadeData.mes,
+                ano: proximaMensalidadeData.ano,
+                valor: Number(proximaMensalidadeData.valor),
+                valorFinal: Number(proximaMensalidadeData.valor_final),
+                statusPagamento: proximaMensalidadeData.status_pagamento as "Pago" | "Pendente" | "Atrasado",
+                dataPagamento: proximaMensalidadeData.data_pagamento,
+                dataVencimento: proximaMensalidadeData.data_vencimento,
+                formaPagamento: proximaMensalidadeData.forma_pagamento,
+                desconto: proximaMensalidadeData.desconto ? Number(proximaMensalidadeData.desconto) : undefined,
+                id_ct: proximaMensalidadeData.id_ct
+              };
+              
+              setMensalidades(prev => [...prev, proximaMensalidade]);
+            }
           }
         }
       }
-      
-      return mensalidadesPrev;
-    });
+    } catch (error) {
+      console.error('Erro ao registrar pagamento:', error);
+    }
   };
 
   const getAlunosMatriculadosPorTurma = (turmaId: string) => {
@@ -287,6 +562,7 @@ export function useAppData() {
     professores,
     mensalidades,
     produtosVendidos,
+    loading,
     getDashboardStats,
     addTurma,
     addAluno,

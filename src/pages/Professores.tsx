@@ -27,7 +27,7 @@ interface Lancamento {
 export default function Professores() {
   const [isAddingProfessor, setIsAddingProfessor] = useState(false);
   const [selectedProfessor, setSelectedProfessor] = useState<Professor | null>(null);
-  const { professores, addProfessor, setProfessores } = useAppData();
+  const { professores, loading, addProfessor, setProfessores } = useAppData();
   const { toast } = useToast();
 
   const [lancamentos, setLancamentos] = useState<Lancamento[]>([

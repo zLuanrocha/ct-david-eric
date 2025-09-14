@@ -13,7 +13,7 @@ import { Turma } from "@/types";
 export default function Turmas() {
   const [isAddingTurma, setIsAddingTurma] = useState(false);
   const [selectedTurma, setSelectedTurma] = useState<Turma | null>(null);
-  const { turmas, professores, addTurma, setTurmas, getAlunosMatriculadosPorTurma } = useAppData();
+  const { turmas, professores, loading, addTurma, setTurmas, getAlunosMatriculadosPorTurma } = useAppData();
 
   const handleSubmitTurma = (turmaData: Omit<Turma, 'id' | 'id_ct'>) => {
     if (selectedTurma) {

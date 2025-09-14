@@ -25,7 +25,7 @@ export default function Alunos() {
   const [isAddingAluno, setIsAddingAluno] = useState(false);
   const [selectedAluno, setSelectedAluno] = useState<Aluno | null>(null);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
-  const { alunos, professores, turmas, addAluno, setAlunos } = useAppData();
+  const { alunos, professores, turmas, loading, addAluno, setAlunos } = useAppData();
   const { toast } = useToast();
 
   // Criar listas dinâmicas de professores e turmas
@@ -90,6 +90,19 @@ export default function Alunos() {
       description: `${alunos.length} aluno(s) importado(s) com sucesso.`,
     });
   };
+
+  if (loading) {
+    return (
+      <Layout title="Alunos">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ctdavid-red mx-auto mb-4"></div>
+            <p className="text-ctdavid-light-gray">Carregando dados...</p>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout title="Alunos">
