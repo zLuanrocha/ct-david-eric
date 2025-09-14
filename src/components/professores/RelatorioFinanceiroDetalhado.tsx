@@ -157,7 +157,7 @@ export function RelatorioFinanceiroDetalhado({ professors, lancamentos }: Relato
       {professor && relatorio ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl text-ctdavid-white">
+            <CardTitle className="text-xl text-ctdavid-black">
               Relatório Financeiro - {professor.nome}
             </CardTitle>
             <p className="text-sm text-ctdavid-gray">
@@ -252,7 +252,7 @@ export function RelatorioFinanceiroDetalhado({ professors, lancamentos }: Relato
                 </TableRow>
 
                 {/* SALDO */}
-                <TableRow className="bg-gray-100 dark:bg-gray-800">
+                <TableRow className="bg-gray-600 dark:bg-gray-800">
                   <TableCell className="font-bold text-lg">SALDO</TableCell>
                   <TableCell className={`text-right font-bold text-lg ${
                     relatorio.saldo >= 0 ? 'text-green-600' : 'text-red-600'
