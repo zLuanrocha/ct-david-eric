@@ -160,7 +160,7 @@ export function RelatorioFinanceiroDetalhado({ professors, lancamentos }: Relato
             <CardTitle className="text-xl text-ctdavid-black">
               Relatório Financeiro - {professor.nome}
             </CardTitle>
-            <p className="text-sm text-ctdavid-gray">
+            <p className="text-sm text-ctdavid-gray-100">
               {getNomeMes(mesReferencia)} de {anoReferencia}
             </p>
           </CardHeader>
