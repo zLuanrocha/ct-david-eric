@@ -1,7 +1,9 @@
-import { Bell, Settings } from "lucide-react";
+import { Bell, Settings, LogOut } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
 
 interface PersonalizacaoConfig {
   nomeCT: string;
@@ -10,6 +12,7 @@ interface PersonalizacaoConfig {
 
 export function Header({ title }: { title: string }) {
   const { toast } = useToast();
+  const { signOut, user } = useAuth();
   const [config, setConfig] = useState<PersonalizacaoConfig>({ nomeCT: "CT David Eric" });
 
   useEffect(() => {
@@ -58,6 +61,9 @@ export function Header({ title }: { title: string }) {
       </div>
       
       <div className="flex items-center space-x-4">
+        <span className="text-sm text-ctdavid-light-gray">
+          {user?.email}
+        </span>
         <button 
           onClick={() => toast({
             title: "Notificações",
@@ -73,6 +79,14 @@ export function Header({ title }: { title: string }) {
         >
           <Settings size={20} />
         </Link>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={signOut}
+          className="p-2 text-ctdavid-light-gray hover:bg-ctdavid-gray/20"
+        >
+          <LogOut size={20} />
+        </Button>
       </div>
     </div>
   );
