@@ -167,7 +167,7 @@ export function RelatorioFinanceiroDetalhado({ professors, lancamentos }: Relato
           <CardContent>
             <Table>
               <TableHeader>
-                <TableRow>
+                <TableRow className="bg-black>
                   <TableHead className="w-2/3">Descrição</TableHead>
                   <TableHead className="text-right">Valor</TableHead>
                 </TableRow>
