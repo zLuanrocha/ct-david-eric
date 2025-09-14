@@ -206,13 +206,7 @@ export default function Professores() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="personalizacao" className="mt-4">
-            <Card>
-              <CardContent className="pt-6">
-                <PersonalizacaoForm />
-              </CardContent>
-            </Card>
-          </TabsContent>
+         
         </Tabs>
       </div>
     </Layout>
