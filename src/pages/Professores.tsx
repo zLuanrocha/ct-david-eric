@@ -154,7 +154,7 @@ export default function Professores() {
             <TabsTrigger value="pagamentos">Cálculo de Pagamentos</TabsTrigger>
             <TabsTrigger value="relatorio-detalhado">Relatório Financeiro</TabsTrigger>
             <TabsTrigger value="lancamentos">Lançamentos Adicionais</TabsTrigger>
-            <TabsTrigger value="personalizacao">Personalização</TabsTrigger>
+        
           </TabsList>
           
           <TabsContent value="lista" className="mt-4">
