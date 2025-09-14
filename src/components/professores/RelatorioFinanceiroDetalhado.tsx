@@ -157,7 +157,7 @@ export function RelatorioFinanceiroDetalhado({ professors, lancamentos }: Relato
       {professor && relatorio ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl text-ctdavid-black">
+            <CardTitle className="text-xl text-ctdavid-white">
               Relatório Financeiro - {professor.nome}
             </CardTitle>
             <p className="text-sm text-ctdavid-gray">
