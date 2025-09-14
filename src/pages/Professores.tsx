@@ -9,7 +9,6 @@ import { ProfessorList } from "@/components/professores/ProfessorList";
 import { RelatoriosPagamento } from "@/components/professores/RelatoriosPagamento";
 import { RelatorioFinanceiroDetalhado } from "@/components/professores/RelatorioFinanceiroDetalhado";
 import { LancamentoValores } from "@/components/professores/LancamentoValores";
-import { PersonalizacaoForm } from "@/components/configuracoes/PersonalizacaoForm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAppData } from "@/hooks/useAppData";
 import { useToast } from "@/hooks/use-toast";
