@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 interface Produto {
   id: string;
   nome: string;
-  categoria: "Roupas" | "Acessórios" | "Suplementos";
+  categoria: string;
   preco: number;
   estoque: number;
 }

@@ -16,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 const formSchema = z.object({
   nome: z.string().min(2, { message: "Nome deve ter pelo menos 2 caracteres." }),
-  categoria: z.enum(["Roupas", "Acessórios", "Suplementos"], { message: "Categoria é obrigatória." }),
+  categoria: z.string().min(1, { message: "Categoria é obrigatória." }),
   preco: z.coerce.number().min(0, { message: "Preço deve ser maior que zero." }),
   estoque: z.coerce.number().min(0, { message: "Estoque deve ser maior ou igual a zero." }),
 });
@@ -26,7 +26,7 @@ type FormValues = z.infer<typeof formSchema>;
 interface Produto {
   id: string;
   nome: string;
-  categoria: "Roupas" | "Acessórios" | "Suplementos";
+  categoria: string;
   preco: number;
   estoque: number;
 }
@@ -93,6 +93,8 @@ export function ProdutoForm({ initialData, onSubmit, onCancel }: ProdutoFormProp
                     <SelectItem value="Roupas">Roupas</SelectItem>
                     <SelectItem value="Acessórios">Acessórios</SelectItem>
                     <SelectItem value="Suplementos">Suplementos</SelectItem>
+                    <SelectItem value="Equipamentos">Equipamentos</SelectItem>
+                    <SelectItem value="Outros">Outros</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />

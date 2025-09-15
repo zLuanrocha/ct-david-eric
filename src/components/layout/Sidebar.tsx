@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Home, User, DollarSign, ShoppingCart, File, Users, GraduationCap, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface PersonalizacaoConfig {
   nomeCT: string;
@@ -14,6 +15,7 @@ export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const [config, setConfig] = useState<PersonalizacaoConfig>({ nomeCT: "CT David Eric" });
   const isMobile = useIsMobile();
+  const { user } = useAuth();
 
   useEffect(() => {
     // Carregar configurações salvas
@@ -133,12 +135,12 @@ export function Sidebar() {
       <div className="p-4 border-t border-ctdavid-gray/20">
         <div className="flex items-center">
           <div className="w-8 h-8 rounded-full bg-ctdavid-red flex items-center justify-center text-white font-medium">
-            A
+            {user?.email?.charAt(0).toUpperCase() || 'U'}
           </div>
           {!collapsed && (
             <div className="ml-3">
-              <div className="text-sm font-medium text-ctdavid-white">Admin</div>
-              <div className="text-xs text-ctdavid-light-gray">admin@ctdavideric.com</div>
+              <div className="text-sm font-medium text-ctdavid-white">Usuário</div>
+              <div className="text-xs text-ctdavid-light-gray">{user?.email || 'Não logado'}</div>
             </div>
           )}
         </div>

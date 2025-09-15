@@ -89,6 +89,33 @@ export type Database = {
           },
         ]
       }
+      configuracoes: {
+        Row: {
+          created_at: string
+          id: string
+          id_ct: string
+          logo: string | null
+          nome_ct: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          id_ct?: string
+          logo?: string | null
+          nome_ct: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          id_ct?: string
+          logo?: string | null
+          nome_ct?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       mensalidades: {
         Row: {
           aluno_id: string | null
@@ -150,6 +177,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      produtos: {
+        Row: {
+          categoria: string
+          created_at: string
+          estoque: number
+          id: string
+          id_ct: string
+          nome: string
+          preco: number
+          updated_at: string
+        }
+        Insert: {
+          categoria: string
+          created_at?: string
+          estoque?: number
+          id?: string
+          id_ct?: string
+          nome: string
+          preco?: number
+          updated_at?: string
+        }
+        Update: {
+          categoria?: string
+          created_at?: string
+          estoque?: number
+          id?: string
+          id_ct?: string
+          nome?: string
+          preco?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
       produtos_vendidos: {
         Row: {

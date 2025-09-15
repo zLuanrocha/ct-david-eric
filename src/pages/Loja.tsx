@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { Search, Package, Edit, Trash2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,23 +11,15 @@ import { VendaForm } from "@/components/loja/VendaForm";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Produto {
   id: string;
   nome: string;
-  categoria: "Roupas" | "Acessórios" | "Suplementos";
+  categoria: string;
   preco: number;
   estoque: number;
 }
-
-const mockProdutos: Produto[] = [
-  { id: "1", nome: "Luva de Boxe 12oz", categoria: "Acessórios", preco: 180.00, estoque: 15 },
-  { id: "2", nome: "Luva de MMA", categoria: "Acessórios", preco: 160.00, estoque: 8 },
-  { id: "3", nome: "Camiseta CT David Eric", categoria: "Roupas", preco: 60.00, estoque: 25 },
-  { id: "4", nome: "Shorts Muay Thai", categoria: "Roupas", preco: 70.00, estoque: 3 },
-  { id: "5", nome: "Protetor Bucal", categoria: "Acessórios", preco: 20.00, estoque: 2 },
-  { id: "6", nome: "Bandagem 5m", categoria: "Acessórios", preco: 25.00, estoque: 20 },
-];
 
 interface Venda {
   id: string;
@@ -39,28 +31,82 @@ interface Venda {
   formaPagamento: string;
 }
 
-const mockVendas: Venda[] = [
-  { id: "1", produto: "Luva de Boxe 12oz", quantidade: 1, valor: 180.00, data: "2025-04-25", cliente: "Ana Silva", formaPagamento: "Cartão" },
-  { id: "2", produto: "Camiseta CT David Eric", quantidade: 2, valor: 120.00, data: "2025-04-24", cliente: "Bruno Santos", formaPagamento: "PIX" },
-  { id: "3", produto: "Shorts Muay Thai", quantidade: 1, valor: 70.00, data: "2025-04-23", cliente: "Carlos Oliveira", formaPagamento: "Dinheiro" },
-  { id: "4", produto: "Protetor Bucal", quantidade: 2, valor: 40.00, data: "2025-04-22", cliente: "Daniel Pereira", formaPagamento: "PIX" },
-  { id: "5", produto: "Bandagem 5m", quantidade: 3, valor: 75.00, data: "2025-04-21", cliente: "Eduardo Costa", formaPagamento: "Cartão" },
-];
-
 export default function Loja() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("produtos");
-  const [produtos, setProdutos] = useState<Produto[]>(mockProdutos);
-  const [vendas, setVendas] = useState<Venda[]>(mockVendas);
+  const [produtos, setProdutos] = useState<Produto[]>([]);
+  const [vendas, setVendas] = useState<Venda[]>([]);
   const [isAddingProduto, setIsAddingProduto] = useState(false);
   const [isAddingVenda, setIsAddingVenda] = useState(false);
   const [selectedProduto, setSelectedProduto] = useState<Produto | null>(null);
+  const [loading, setLoading] = useState(true);
   const [deleteConfirm, setDeleteConfirm] = useState<{open: boolean, produto: Produto | null, venda: Venda | null}>({
     open: false,
     produto: null,
     venda: null
   });
   const { toast } = useToast();
+
+  // Carregar dados do Supabase
+  useEffect(() => {
+    loadProdutos();
+    loadVendas();
+  }, []);
+
+  const loadProdutos = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('produtos')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+      
+      const produtosFormatted = data?.map(item => ({
+        id: item.id,
+        nome: item.nome,
+        categoria: item.categoria,
+        preco: Number(item.preco),
+        estoque: item.estoque
+      })) || [];
+      
+      setProdutos(produtosFormatted);
+    } catch (error) {
+      console.error('Erro ao carregar produtos:', error);
+      toast({
+        title: "Erro",
+        description: "Erro ao carregar produtos.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadVendas = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('produtos_vendidos')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+      
+      const vendasFormatted = data?.map(item => ({
+        id: item.id,
+        produto: item.produto,
+        quantidade: item.quantidade,
+        valor: Number(item.valor),
+        data: item.data_venda,
+        cliente: "Cliente", // Campo não existe na tabela atual
+        formaPagamento: "N/A" // Campo não existe na tabela atual
+      })) || [];
+      
+      setVendas(vendasFormatted);
+    } catch (error) {
+      console.error('Erro ao carregar vendas:', error);
+    }
+  };
 
   const filteredProdutos = produtos.filter(produto =>
     produto.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -69,74 +115,119 @@ export default function Loja() {
 
   const produtosBaixoEstoque = produtos.filter(p => p.estoque <= 5);
 
-  const handleSubmitProduto = (produtoData: Omit<Produto, 'id'>) => {
-    if (selectedProduto) {
-      // Editar produto existente
-      setProdutos(prev => prev.map(p => 
-        p.id === selectedProduto.id 
-          ? { ...produtoData, id: selectedProduto.id }
-          : p
-      ));
-      setSelectedProduto(null);
+  const handleSubmitProduto = async (produtoData: Omit<Produto, 'id'>) => {
+    try {
+      if (selectedProduto) {
+        // Editar produto existente
+        const { error } = await supabase
+          .from('produtos')
+          .update({
+            nome: produtoData.nome,
+            categoria: produtoData.categoria,
+            preco: produtoData.preco,
+            estoque: produtoData.estoque,
+            id_ct: 'default'
+          })
+          .eq('id', selectedProduto.id);
+
+        if (error) throw error;
+        
+        setSelectedProduto(null);
+        toast({
+          title: "Produto atualizado",
+          description: "O produto foi atualizado com sucesso.",
+        });
+      } else {
+        // Adicionar novo produto
+        const { error } = await supabase
+          .from('produtos')
+          .insert([{
+            nome: produtoData.nome,
+            categoria: produtoData.categoria,
+            preco: produtoData.preco,
+            estoque: produtoData.estoque,
+            id_ct: 'default'
+          }]);
+
+        if (error) throw error;
+        
+        toast({
+          title: "Produto adicionado",
+          description: "O produto foi adicionado com sucesso.",
+        });
+      }
+      
+      await loadProdutos();
+      setIsAddingProduto(false);
+    } catch (error) {
+      console.error('Erro ao salvar produto:', error);
       toast({
-        title: "Produto atualizado",
-        description: "O produto foi atualizado com sucesso.",
-      });
-    } else {
-      // Adicionar novo produto
-      const newProduto = {
-        ...produtoData,
-        id: `produto_${Date.now()}`,
-      };
-      setProdutos([...produtos, newProduto]);
-      toast({
-        title: "Produto adicionado",
-        description: "O produto foi adicionado com sucesso.",
+        title: "Erro",
+        description: "Erro ao salvar produto.",
+        variant: "destructive",
       });
     }
-    setIsAddingProduto(false);
   };
 
-  const handleSubmitVenda = (vendaData: Omit<Venda, 'id'>) => {
-    const produto = produtos.find(p => p.nome === vendaData.produto);
-    
-    if (!produto) {
+  const handleSubmitVenda = async (vendaData: Omit<Venda, 'id'>) => {
+    try {
+      const produto = produtos.find(p => p.nome === vendaData.produto);
+      
+      if (!produto) {
+        toast({
+          title: "Erro na venda",
+          description: "Produto não encontrado.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (produto.estoque < vendaData.quantidade) {
+        toast({
+          title: "Estoque insuficiente",
+          description: `Apenas ${produto.estoque} unidades disponíveis em estoque.`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Registrar venda
+      const { error: vendaError } = await supabase
+        .from('produtos_vendidos')
+        .insert([{
+          produto: vendaData.produto,
+          quantidade: vendaData.quantidade,
+          valor: vendaData.valor,
+          data_venda: vendaData.data,
+          id_ct: 'default'
+        }]);
+
+      if (vendaError) throw vendaError;
+
+      // Atualizar estoque do produto
+      const { error: estoqueError } = await supabase
+        .from('produtos')
+        .update({ estoque: produto.estoque - vendaData.quantidade })
+        .eq('id', produto.id);
+
+      if (estoqueError) throw estoqueError;
+      
       toast({
-        title: "Erro na venda",
-        description: "Produto não encontrado.",
+        title: "Venda registrada",
+        description: "A venda foi registrada com sucesso e o estoque foi atualizado.",
+      });
+      
+      await loadProdutos();
+      await loadVendas();
+      setIsAddingVenda(false);
+    } catch (error) {
+      console.error('Erro ao registrar venda:', error);
+      toast({
+        title: "Erro",
+        description: "Erro ao registrar venda.",
         variant: "destructive",
       });
-      return;
     }
-
-    if (produto.estoque < vendaData.quantidade) {
-      toast({
-        title: "Estoque insuficiente",
-        description: `Apenas ${produto.estoque} unidades disponíveis em estoque.`,
-        variant: "destructive",
-      });
-      return;
-    }
-
-    const newVenda = {
-      ...vendaData,
-      id: `venda_${Date.now()}`,
-    };
-    setVendas([newVenda, ...vendas]);
-    
-    // Atualizar estoque do produto
-    setProdutos(prev => prev.map(p => 
-      p.nome === vendaData.produto 
-        ? { ...p, estoque: p.estoque - vendaData.quantidade }
-        : p
-    ));
-    
-    toast({
-      title: "Venda registrada",
-      description: "A venda foi registrada com sucesso e o estoque foi atualizado.",
-    });
-    
-    setIsAddingVenda(false);
   };
 
   const handleEditProduto = (produto: Produto) => {
@@ -152,27 +243,60 @@ export default function Loja() {
     setDeleteConfirm({ open: true, produto: null, venda });
   };
 
-  const handleConfirmDelete = () => {
-    if (deleteConfirm.produto) {
-      setProdutos(prev => prev.filter(p => p.id !== deleteConfirm.produto?.id));
+  const handleConfirmDelete = async () => {
+    try {
+      if (deleteConfirm.produto) {
+        const { error } = await supabase
+          .from('produtos')
+          .delete()
+          .eq('id', deleteConfirm.produto.id);
+
+        if (error) throw error;
+        
+        await loadProdutos();
+        toast({
+          title: "Produto excluído",
+          description: "O produto foi excluído com sucesso.",
+          variant: "destructive",
+        });
+      }
+      
+      if (deleteConfirm.venda) {
+        const { error } = await supabase
+          .from('produtos_vendidos')
+          .delete()
+          .eq('id', deleteConfirm.venda.id);
+
+        if (error) throw error;
+        
+        await loadVendas();
+        toast({
+          title: "Venda excluída",
+          description: "A venda foi excluída com sucesso.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error('Erro ao excluir:', error);
       toast({
-        title: "Produto excluído",
-        description: "O produto foi excluído com sucesso.",
-        variant: "destructive",
-      });
-    }
-    
-    if (deleteConfirm.venda) {
-      setVendas(prev => prev.filter(v => v.id !== deleteConfirm.venda?.id));
-      toast({
-        title: "Venda excluída",
-        description: "A venda foi excluída com sucesso.",
+        title: "Erro",
+        description: "Erro ao excluir item.",
         variant: "destructive",
       });
     }
     
     setDeleteConfirm({ open: false, produto: null, venda: null });
   };
+
+  if (loading) {
+    return (
+      <Layout title="Gestão de Loja">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-ctdavid-light-gray">Carregando...</div>
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout title="Gestão de Loja">
