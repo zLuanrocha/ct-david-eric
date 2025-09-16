@@ -5,6 +5,8 @@ import { useAppData } from "@/hooks/useAppData";
 import { Button } from "@/components/ui/button";
 import { FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 export function RelatorioTurmas() {
   const [mesReferencia, setMesReferencia] = useState(new Date().getMonth() + 1);
@@ -17,10 +19,75 @@ export function RelatorioTurmas() {
   };
 
   const handleExport = () => {
-    toast({
-      title: "Exportando relatório",
-      description: "Funcionalidade de exportação em desenvolvimento.",
-    });
+    try {
+      const doc = new jsPDF();
+      
+      // Título
+      doc.setFontSize(18);
+      doc.text('Relatório de Turmas', 14, 22);
+      
+      // Período
+      doc.setFontSize(12);
+      doc.text(`Período: ${getNomeMes(mesReferencia)} de ${anoReferencia}`, 14, 32);
+      
+      // Dados resumo
+      let yPos = 45;
+      doc.setFontSize(14);
+      doc.text('Resumo Geral', 14, yPos);
+      yPos += 10;
+      
+      doc.setFontSize(10);
+      doc.text(`Total de Turmas: ${turmas.length}`, 14, yPos);
+      doc.text(`Alunos Matriculados: ${totalOcupadas} de ${totalVagas} vagas`, 14, yPos + 8);
+      doc.text(`Ocupação Geral: ${ocupacaoGeral.toFixed(1)}%`, 14, yPos + 16);
+      doc.text(`Faturamento Total: R$ ${faturamentoTotal.toFixed(2)}`, 14, yPos + 24);
+      
+      // Tabela de turmas
+      const tableData = dadosPorTurma.map(turma => [
+        turma.nome,
+        turma.professorNome || 'Não definido',
+        `${turma.dias.join(', ')} - ${turma.horario}`,
+        `${turma.alunosMatriculados}/${turma.capacidadeMaxima}`,
+        `${turma.percentualOcupacao.toFixed(1)}%`,
+        turma.alunosPagantes.toString(),
+        `R$ ${turma.faturamento.toFixed(2)}`,
+        turma.percentualOcupacao >= 90 ? 'Lotada' :
+        turma.percentualOcupacao >= 70 ? 'Cheia' :
+        turma.percentualOcupacao >= 50 ? 'Média' : 'Disponível'
+      ]);
+      
+      autoTable(doc, {
+        head: [['Turma', 'Professor', 'Horário', 'Alunos', 'Ocupação', 'Pagantes', 'Faturamento', 'Status']],
+        body: tableData,
+        startY: yPos + 35,
+        styles: { fontSize: 8 },
+        headStyles: { fillColor: [229, 57, 53] },
+        columnStyles: {
+          0: { cellWidth: 25 },
+          1: { cellWidth: 25 },
+          2: { cellWidth: 35 },
+          3: { cellWidth: 15 },
+          4: { cellWidth: 15 },
+          5: { cellWidth: 15 },
+          6: { cellWidth: 20 },
+          7: { cellWidth: 20 }
+        }
+      });
+      
+      // Salvar PDF
+      doc.save(`relatorio-turmas-${getNomeMes(mesReferencia)}-${anoReferencia}.pdf`);
+      
+      toast({
+        title: "PDF gerado com sucesso!",
+        description: "O relatório foi exportado para download.",
+      });
+    } catch (error) {
+      toast({
+        title: "Erro ao gerar PDF",
+        description: "Não foi possível exportar o relatório.",
+        variant: "destructive"
+      });
+    }
   };
 
   // Calcular dados por turma
