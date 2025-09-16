@@ -70,8 +70,17 @@ export interface Professor {
 
 export interface DashboardStats {
   totalAlunos: number;
+  totalAlunosTrend?: { value: number; up: boolean };
   totalArrecadado: number;
+  totalArrecadadoTrend?: { value: number; up: boolean };
   totalVencidas: number;
   totalVendas: number;
+  totalVendasTrend?: { value: number; up: boolean };
   totalComissoes: number;
+  chartData?: {
+    recebidas: number;
+    pendentes: number;
+    atrasadas: number;
+  };
+  alunosPorProfessor?: Array<{ name: string; value: number }>;
 }

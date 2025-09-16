@@ -208,18 +208,40 @@ export function useAppData() {
     const currentMonth = filtroMes || getCurrentMonth();
     const currentYear = filtroAno || getCurrentYear();
     
-    // Filtrar mensalidades do mês
+    // Mês anterior para comparação
+    const previousMonth = currentMonth === 1 ? 12 : currentMonth - 1;
+    const previousYear = currentMonth === 1 ? currentYear - 1 : currentYear;
+    
+    // Filtrar dados do mês atual
     const mensalidadesMes = mensalidades.filter(m => m.mes === currentMonth && m.ano === currentYear);
     const mensalidadesPagas = mensalidadesMes.filter(m => m.statusPagamento === 'Pago');
     const mensalidadesVencidas = mensalidades.filter(m => m.statusPagamento === 'Atrasado');
     
-    // Filtrar vendas do mês
     const vendasMes = produtosVendidos.filter(v => {
       const dataVenda = new Date(v.dataVenda);
       return dataVenda.getMonth() + 1 === currentMonth && dataVenda.getFullYear() === currentYear;
     });
     
-    // Calcular comissões
+    // Filtrar dados do mês anterior para comparação
+    const mensalidadesMesAnterior = mensalidades.filter(m => m.mes === previousMonth && m.ano === previousYear);
+    const mensalidadesPagasAnterior = mensalidadesMesAnterior.filter(m => m.statusPagamento === 'Pago');
+    
+    const vendasMesAnterior = produtosVendidos.filter(v => {
+      const dataVenda = new Date(v.dataVenda);
+      return dataVenda.getMonth() + 1 === previousMonth && dataVenda.getFullYear() === previousYear;
+    });
+    
+    // Calcular totais atuais
+    const totalAlunosAtivos = alunos.filter(a => a.status === 'Ativo').length;
+    const totalArrecadadoAtual = mensalidadesPagas.reduce((sum, m) => sum + m.valorFinal, 0);
+    const totalVencidasAtual = mensalidadesVencidas.reduce((sum, m) => sum + m.valorFinal, 0);
+    const totalVendasAtual = vendasMes.reduce((sum, v) => sum + (v.valor * v.quantidade), 0);
+    
+    // Calcular totais do mês anterior
+    const totalArrecadadoAnterior = mensalidadesPagasAnterior.reduce((sum, m) => sum + m.valorFinal, 0);
+    const totalVendasAnterior = vendasMesAnterior.reduce((sum, v) => sum + (v.valor * v.quantidade), 0);
+    
+    // Calcular comissões atuais
     let totalComissoes = 0;
     mensalidadesPagas.forEach(mensalidade => {
       const aluno = alunos.find(a => a.id === mensalidade.alunoId);
@@ -231,12 +253,31 @@ export function useAppData() {
       }
     });
     
+    // Calcular porcentagens de variação
+    const calcularVariacao = (atual: number, anterior: number): { value: number; up: boolean } => {
+      if (anterior === 0) return { value: atual > 0 ? 100 : 0, up: atual > 0 };
+      const variacao = ((atual - anterior) / anterior) * 100;
+      return { value: Math.abs(variacao), up: variacao >= 0 };
+    };
+    
     return {
-      totalAlunos: alunos.filter(a => a.status === 'Ativo').length,
-      totalArrecadado: mensalidadesPagas.reduce((sum, m) => sum + m.valorFinal, 0),
-      totalVencidas: mensalidadesVencidas.reduce((sum, m) => sum + m.valorFinal, 0),
-      totalVendas: vendasMes.reduce((sum, v) => sum + (v.valor * v.quantidade), 0),
-      totalComissoes
+      totalAlunos: totalAlunosAtivos,
+      totalAlunosTrend: calcularVariacao(totalAlunosAtivos, totalAlunosAtivos), // Seria necessário histórico de alunos
+      totalArrecadado: totalArrecadadoAtual,
+      totalArrecadadoTrend: calcularVariacao(totalArrecadadoAtual, totalArrecadadoAnterior),
+      totalVencidas: totalVencidasAtual,
+      totalVendasTrend: calcularVariacao(totalVendasAtual, totalVendasAnterior),
+      totalVendas: totalVendasAtual,
+      totalComissoes,
+      chartData: {
+        recebidas: totalArrecadadoAtual,
+        pendentes: mensalidadesMes.filter(m => m.statusPagamento === 'Pendente').reduce((sum, m) => sum + m.valorFinal, 0),
+        atrasadas: totalVencidasAtual
+      },
+      alunosPorProfessor: professores.map(professor => ({
+        name: professor.nome,
+        value: alunos.filter(a => a.professorId === professor.id && a.status === 'Ativo').length
+      })).filter(item => item.value > 0)
     };
   };
 

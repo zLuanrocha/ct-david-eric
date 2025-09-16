@@ -5,6 +5,7 @@ import { Home, User, DollarSign, ShoppingCart, File, Users, GraduationCap, Setti
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from '@/integrations/supabase/client';
 
 interface PersonalizacaoConfig {
   nomeCT: string;
@@ -14,8 +15,27 @@ interface PersonalizacaoConfig {
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const [config, setConfig] = useState<PersonalizacaoConfig>({ nomeCT: "CT David Eric" });
+  const [displayName, setDisplayName] = useState<string>('');
   const isMobile = useIsMobile();
   const { user } = useAuth();
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (user) {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('display_name')
+          .eq('user_id', user.id)
+          .single();
+        
+        if (data && !error) {
+          setDisplayName(data.display_name || '');
+        }
+      }
+    };
+
+    fetchProfile();
+  }, [user]);
 
   useEffect(() => {
     // Carregar configurações salvas
@@ -135,11 +155,11 @@ export function Sidebar() {
       <div className="p-4 border-t border-ctdavid-gray/20">
         <div className="flex items-center">
           <div className="w-8 h-8 rounded-full bg-ctdavid-red flex items-center justify-center text-white font-medium">
-            {user?.email?.charAt(0).toUpperCase() || 'U'}
+            {displayName?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'U'}
           </div>
           {!collapsed && (
             <div className="ml-3">
-              <div className="text-sm font-medium text-ctdavid-white">Usuário</div>
+              <div className="text-sm font-medium text-ctdavid-white">{displayName || 'Usuário'}</div>
               <div className="text-xs text-ctdavid-light-gray">{user?.email || 'Não logado'}</div>
             </div>
           )}

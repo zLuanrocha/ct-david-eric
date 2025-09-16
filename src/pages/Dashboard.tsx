@@ -103,82 +103,35 @@ export default function Dashboard() {
           title="Total de Alunos Ativos" 
           value={stats.totalAlunos.toString()} 
           icon={<User size={24} className="text-ctdavid-red" />}
-          trend={{ value: 8, up: true }}
+          trend={stats.totalAlunosTrend}
         />
         <StatCard 
           title="Arrecadado no Mês" 
           value={`R$ ${stats.totalArrecadado.toFixed(2)}`} 
           icon={<DollarSign size={24} className="text-ctdavid-red" />}
-          trend={{ value: 12, up: true }}
+          trend={stats.totalArrecadadoTrend}
         />
         <StatCard 
           title="Mensalidades Vencidas" 
           value={`R$ ${stats.totalVencidas.toFixed(2)}`} 
           icon={<TrendingUp size={24} className="text-ctdavid-red" />}
-          trend={{ value: 5, up: false }}
         />
         <StatCard 
           title="Vendas da Loja" 
           value={`R$ ${stats.totalVendas.toFixed(2)}`} 
           icon={<ShoppingCart size={24} className="text-ctdavid-red" />}
-          trend={{ value: 15, up: true }}
+          trend={stats.totalVendasTrend}
         />
         <StatCard 
           title="Comissões a Pagar" 
           value={`R$ ${stats.totalComissoes.toFixed(2)}`} 
           icon={<Store size={24} className="text-ctdavid-red" />}
-          trend={{ value: 3, up: true }}
         />
       </div>
       
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <Card className="card-stats h-[400px]">
-          <CardHeader>
-            <CardTitle>Status das Mensalidades</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height="85%">
-              <BarChart data={chartMensalidades}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#444444" />
-                <XAxis dataKey="name" stroke="#888888" />
-                <YAxis stroke="#888888" tickFormatter={value => `R$ ${(value/1000)}k`} />
-                <Tooltip 
-                  formatter={(value) => [`R$ ${typeof value === 'number' ? value.toFixed(2) : value}`, 'Valor']}
-                  contentStyle={{ backgroundColor: '#222', border: '1px solid #444', borderRadius: '4px' }}
-                />
-                <Bar dataKey="value" fill="#E53935" />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-        
-        <Card className="card-stats h-[400px]">
-          <CardHeader>
-            <CardTitle>Alunos por Professor</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height="85%">
-              <PieChart>
-                <Pie
-                  data={alunosPorProfessor}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  outerRadius={120}
-                  fill="#8884d8"
-                  dataKey="alunos"
-                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                >
-                  {alunosPorProfessor.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
+        <FaturamentoChart data={stats.chartData} />
+        <ModalidadesChart data={stats.alunosPorProfessor} />
       </div>
       
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

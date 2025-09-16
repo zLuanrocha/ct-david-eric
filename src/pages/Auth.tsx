@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 export default function Auth() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { signIn, signUp, user } = useAuth();
@@ -49,7 +50,7 @@ export default function Auth() {
     setLoading(true);
     setError(null);
 
-    const { error } = await signUp(email, password);
+    const { error } = await signUp(email, password, displayName);
     
     if (error) {
       if (error.message.includes('User already registered')) {
@@ -120,6 +121,18 @@ export default function Auth() {
             
             <TabsContent value="signup">
               <form onSubmit={handleSignUp} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="signup-name">Nome de Usuário</Label>
+                  <Input
+                    id="signup-name"
+                    type="text"
+                    placeholder="Seu nome"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    required
+                  />
+                </div>
+                
                 <div className="space-y-2">
                   <Label htmlFor="signup-email">Email</Label>
                   <Input
