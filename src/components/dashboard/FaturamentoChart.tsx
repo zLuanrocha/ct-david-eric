@@ -25,7 +25,7 @@ export function FaturamentoChart({ data }: FaturamentoChartProps) {
   >
           <CartesianGrid strokeDasharray="3 3" stroke="#444444" />
           <XAxis dataKey="name" stroke="#888888" />
-          <YAxis stroke="#888888" width={80} tickFormatter={value => `R$${(value*1000)}`} />
+          <YAxis stroke="#888888" tickFormatter={value => `R$${(value*1000)}`} />
           <Tooltip 
             formatter={(value) => [`R$ ${typeof value === 'number' ? value.toFixed(2) : value}`, 'Valor']}
             contentStyle={{ backgroundColor: '#222', border: '1px solid #444', borderRadius: '4px' }}
