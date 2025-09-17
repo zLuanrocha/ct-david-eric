@@ -32,7 +32,6 @@ export function ModalidadesChart({ data }: ModalidadesChartProps) {
               ))}
             </Pie>
             <Tooltip />
-            <Legend />
           </PieChart>
         </ResponsiveContainer>
       </CardContent>
