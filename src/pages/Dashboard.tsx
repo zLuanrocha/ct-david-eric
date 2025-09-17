@@ -8,7 +8,7 @@ import { Layout } from "@/components/layout/Layout";
 import { useAppData } from "@/hooks/useAppData";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 
 export default function Dashboard() {
   const currentDate = new Date();
