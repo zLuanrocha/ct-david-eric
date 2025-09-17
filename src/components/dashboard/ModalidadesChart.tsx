@@ -1,4 +1,4 @@
-
+  
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 
 interface ModalidadesChartProps {
@@ -9,10 +9,16 @@ const COLORS = ['#E53935', '#444444', '#222222', '#888888', '#666666', '#999999'
 
 export function ModalidadesChart({ data = [] }: ModalidadesChartProps) {
   return (
-    <div className="card-stats h-[250px]">
+    <div className="card-stats h-[450px]">
       <h3 className="font-semibold mb-4">Alunos por Professor</h3>
       {data.length > 0 ? (
         <ResponsiveContainer width="100%" height="85%">
+           <PieChart margin={{ bottom: 60 }}> {/* <-- reserva espaço */}
+            <Pie ... />
+            <Tooltip ... />
+              <Legend verticalAlign="bottom" align="center" />
+              </PieChart>
+          </ResponsiveContainer>
           <PieChart>
             <Pie
               data={data}
