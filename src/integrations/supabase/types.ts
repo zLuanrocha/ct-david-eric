@@ -27,6 +27,7 @@ export type Database = {
           nome: string
           professor_id: string | null
           professor_nome: string | null
+          professores_nomes: string[] | null
           status: string
           telefone: string | null
           turma_id: string | null
@@ -46,6 +47,7 @@ export type Database = {
           nome: string
           professor_id?: string | null
           professor_nome?: string | null
+          professores_nomes?: string[] | null
           status?: string
           telefone?: string | null
           turma_id?: string | null
@@ -65,6 +67,7 @@ export type Database = {
           nome?: string
           professor_id?: string | null
           professor_nome?: string | null
+          professores_nomes?: string[] | null
           status?: string
           telefone?: string | null
           turma_id?: string | null
@@ -325,6 +328,8 @@ export type Database = {
           nome: string
           professor_id: string | null
           professor_nome: string | null
+          professores_ids: string[] | null
+          professores_nomes: string[] | null
           updated_at: string
         }
         Insert: {
@@ -338,6 +343,8 @@ export type Database = {
           nome: string
           professor_id?: string | null
           professor_nome?: string | null
+          professores_ids?: string[] | null
+          professores_nomes?: string[] | null
           updated_at?: string
         }
         Update: {
@@ -351,6 +358,8 @@ export type Database = {
           nome?: string
           professor_id?: string | null
           professor_nome?: string | null
+          professores_ids?: string[] | null
+          professores_nomes?: string[] | null
           updated_at?: string
         }
         Relationships: [

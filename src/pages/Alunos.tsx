@@ -256,7 +256,11 @@ export default function Alunos() {
                             <td className="py-3 px-4 text-sm">{aluno.email || '-'}</td>
                             <td className="py-3 px-4 text-sm">{aluno.graduacao || '-'}</td>
                             <td className="py-3 px-4 text-sm">{aluno.turmaNome}</td>
-                            <td className="py-3 px-4 text-sm">{aluno.professorNome}</td>
+                            <td className="py-3 px-4 text-sm">
+                              {aluno.professoresNomes && aluno.professoresNomes.length > 0 
+                                ? aluno.professoresNomes.join(' e ') 
+                                : aluno.professorNome}
+                            </td>
                             <td className="py-3 px-4 text-sm">
                               <span className={`px-2 py-1 text-xs rounded-full ${aluno.status === 'Ativo' ? 'bg-green-500/20 text-green-500' : 'bg-red-500/20 text-ctdavid-red'}`}>
                                 {aluno.status}

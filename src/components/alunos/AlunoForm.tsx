@@ -55,9 +55,25 @@ export function AlunoForm({ initialData, professores, turmas, onSubmit, onCancel
     }
   });
 
+  // Auto-preencher professor quando turma for selecionada
+  const handleTurmaChange = (turmaId: string) => {
+    const turma = turmas.find(t => t.id === turmaId);
+    if (turma) {
+      // Se a turma tem múltiplos professores, usa o primeiro
+      const professorId = turma.professoresIds?.[0] || turma.professorId;
+      if (professorId) {
+        form.setValue('professorId', professorId);
+      }
+    }
+    form.setValue('turmaId', turmaId);
+  };
+
   const handleSubmit = (values: FormValues) => {
     const professor = professores.find(p => p.id === values.professorId);
     const turma = turmas.find(t => t.id === values.turmaId);
+    
+    // Obter nomes dos professores da turma
+    const professoresNomes = turma?.professoresNomes || (turma?.professorNome ? [turma.professorNome] : []);
     
     const alunoData: Omit<Aluno, 'id' | 'id_ct' | 'dataCadastro'> = {
       nome: values.nome,
@@ -65,6 +81,7 @@ export function AlunoForm({ initialData, professores, turmas, onSubmit, onCancel
       dataMatricula: values.dataMatricula,
       professorId: values.professorId,
       professorNome: professor?.nome,
+      professoresNomes: professoresNomes,
       turmaId: values.turmaId,
       turmaNome: turma?.nome,
       valorMensalidade: values.valorMensalidade,
@@ -154,18 +171,23 @@ export function AlunoForm({ initialData, professores, turmas, onSubmit, onCancel
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Turma</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={handleTurmaChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione uma turma" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {turmas.map((turma) => (
-                      <SelectItem key={turma.id} value={turma.id}>
-                        {turma.nome} - {turma.horario} ({turma.professorNome})
-                      </SelectItem>
-                    ))}
+                    {turmas.map((turma) => {
+                      const professoresDisplay = turma.professoresNomes?.length 
+                        ? turma.professoresNomes.join(' e ')
+                        : turma.professorNome;
+                      return (
+                        <SelectItem key={turma.id} value={turma.id}>
+                          {turma.nome} - {turma.horario} ({professoresDisplay})
+                        </SelectItem>
+                      );
+                    })}
                   </SelectContent>
                 </Select>
                 <FormMessage />

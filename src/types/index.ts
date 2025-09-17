@@ -5,6 +5,8 @@ export interface Turma {
   nome: string;
   professorId: string;
   professorNome?: string;
+  professoresIds?: string[];
+  professoresNomes?: string[];
   dias: string[];
   horario: string;
   nivel: "Iniciante" | "Intermediário" | "Avançado";
@@ -19,6 +21,7 @@ export interface Aluno {
   dataMatricula: string;
   professorId: string;
   professorNome?: string;
+  professoresNomes?: string[];
   turmaId: string;
   turmaNome?: string;
   valorMensalidade: number;

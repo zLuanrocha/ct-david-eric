@@ -15,10 +15,12 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Turma, Professor } from "@/types";
+import { Badge } from "@/components/ui/badge";
+import { X } from "lucide-react";
 
 const formSchema = z.object({
   nome: z.string().min(2, { message: "Nome deve ter pelo menos 2 caracteres." }),
-  professorId: z.string().min(1, { message: "Professor é obrigatório." }),
+  professoresIds: z.array(z.string()).min(1, { message: "Selecione pelo menos um professor." }),
   dias: z.array(z.string()).min(1, { message: "Selecione pelo menos um dia." }),
   horario: z.string().min(1, { message: "Horário é obrigatório." }),
   nivel: z.enum(["Iniciante", "Intermediário", "Avançado"]),
@@ -49,7 +51,7 @@ export function TurmaForm({ initialData, professores, onSubmit, onCancel }: Turm
     resolver: zodResolver(formSchema),
     defaultValues: {
       nome: initialData?.nome || '',
-      professorId: initialData?.professorId || '',
+      professoresIds: initialData?.professoresIds || (initialData?.professorId ? [initialData.professorId] : []),
       dias: initialData?.dias || [],
       horario: initialData?.horario || '',
       nivel: initialData?.nivel || 'Iniciante',
@@ -58,11 +60,13 @@ export function TurmaForm({ initialData, professores, onSubmit, onCancel }: Turm
   });
 
   const handleSubmit = (values: FormValues) => {
-    const professor = professores.find(p => p.id === values.professorId);
+    const professoresSelecionados = professores.filter(p => values.professoresIds.includes(p.id));
     const turmaData: Omit<Turma, 'id' | 'id_ct'> = {
       nome: values.nome,
-      professorId: values.professorId,
-      professorNome: professor?.nome,
+      professorId: values.professoresIds[0], // Para compatibilidade
+      professorNome: professoresSelecionados[0]?.nome,
+      professoresIds: values.professoresIds,
+      professoresNomes: professoresSelecionados.map(p => p.nome),
       dias: values.dias,
       horario: values.horario,
       nivel: values.nivel,
@@ -91,24 +95,53 @@ export function TurmaForm({ initialData, professores, onSubmit, onCancel }: Turm
           
           <FormField
             control={form.control}
-            name="professorId"
+            name="professoresIds"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Professor</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Selecione um professor" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {professores.filter(p => p.status === 'Ativo').map((professor) => (
-                      <SelectItem key={professor.id} value={professor.id}>
-                        {professor.nome} - {professor.especialidade}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <FormLabel>Professores</FormLabel>
+                <div className="space-y-2">
+                  <Select 
+                    onValueChange={(value) => {
+                      if (!field.value.includes(value)) {
+                        field.onChange([...field.value, value]);
+                      }
+                    }}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Adicionar professor" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {professores
+                        .filter(p => p.status === 'Ativo' && !field.value.includes(p.id))
+                        .map((professor) => (
+                          <SelectItem key={professor.id} value={professor.id}>
+                            {professor.nome} - {professor.especialidade}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                  
+                  {field.value.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {field.value.map((professorId) => {
+                        const professor = professores.find(p => p.id === professorId);
+                        return (
+                          <Badge key={professorId} variant="secondary" className="flex items-center gap-1">
+                            {professor?.nome}
+                            <X 
+                              className="h-3 w-3 cursor-pointer" 
+                              onClick={() => {
+                                field.onChange(field.value.filter(id => id !== professorId));
+                              }}
+                            />
+                          </Badge>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
                 <FormMessage />
               </FormItem>
             )}
