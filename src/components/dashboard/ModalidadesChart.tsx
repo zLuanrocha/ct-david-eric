@@ -9,7 +9,7 @@ const COLORS = ['#E53935', '#444444', '#222222', '#888888', '#666666', '#999999'
 
 export function ModalidadesChart({ data = [] }: ModalidadesChartProps) {
   return (
-    <div className="card-stats h-[350px]">
+    <div className="card-stats h-[250px]">
       <h3 className="font-semibold mb-4">Alunos por Professor</h3>
       {data.length > 0 ? (
         <ResponsiveContainer width="100%" height="85%">
