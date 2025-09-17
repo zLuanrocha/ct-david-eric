@@ -1,4 +1,3 @@
-  
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 
 interface ModalidadesChartProps {
@@ -9,23 +8,17 @@ const COLORS = ['#E53935', '#444444', '#222222', '#888888', '#666666', '#999999'
 
 export function ModalidadesChart({ data = [] }: ModalidadesChartProps) {
   return (
-    <div className="card-stats h-[450px]">
+    <div className="card-stats h-[350px]">
       <h3 className="font-semibold mb-4">Alunos por Professor</h3>
       {data.length > 0 ? (
         <ResponsiveContainer width="100%" height="85%">
-           <PieChart margin={{ bottom: 60 }}> {/* <-- reserva espaço */}
-            <Pie ... />
-            <Tooltip ... />
-              <Legend verticalAlign="bottom" align="center" />
-              </PieChart>
-          </ResponsiveContainer>
-          <PieChart>
+          <PieChart margin={{ bottom: 60 }}> {/* espaço reservado para a legenda */}
             <Pie
               data={data}
               cx="50%"
               cy="50%"
               labelLine={false}
-              outerRadius={80}
+              outerRadius="70%" // responsivo
               fill="#8884d8"
               dataKey="value"
               label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
@@ -34,11 +27,11 @@ export function ModalidadesChart({ data = [] }: ModalidadesChartProps) {
                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
               ))}
             </Pie>
-            <Tooltip 
-              formatter={(value) => [`${value} alunos`, 'Quantidade']}
+            <Tooltip
+              formatter={(value, name) => [`${value} alunos`, name]} // nome dinâmico
               contentStyle={{ backgroundColor: '#222', border: '1px solid #444', borderRadius: '4px' }}
             />
-            <Legend />
+            <Legend verticalAlign="bottom" align="center" />
           </PieChart>
         </ResponsiveContainer>
       ) : (
