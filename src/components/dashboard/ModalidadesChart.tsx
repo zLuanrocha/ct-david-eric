@@ -11,7 +11,7 @@ export function ModalidadesChart({ data = [] }: ModalidadesChartProps) {
     <div className="card-stats h-[350px]">
       <h3 className="font-semibold mb-4">Alunos por Professor</h3>
       {data.length > 0 ? (
-        <ResponsiveContainer width="100%" height="85%">
+        <ResponsiveContainer width="100%" height="10%">
           <PieChart margin={{ bottom: 60 }}> {/* espaço reservado para a legenda */}
             <Pie
               data={data}
