@@ -42,3 +42,4 @@ export function ModalidadesChart({ data = [] }: ModalidadesChartProps) {
     </div>
   );
 }
+
