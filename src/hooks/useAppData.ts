@@ -345,7 +345,7 @@ export function useAppData() {
           data_matricula: aluno.dataMatricula,
           professor_id: aluno.professorId,
           professor_nome: professor?.nome,
-          professores_nomes: aluno.professoresNomes || [professor?.nome],
+          professores_nomes: turma?.professoresNomes || [professor?.nome],
           turma_id: aluno.turmaId,
           turma_nome: turma?.nome,
           valor_mensalidade: aluno.valorMensalidade,
