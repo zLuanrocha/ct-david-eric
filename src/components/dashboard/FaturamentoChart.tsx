@@ -16,10 +16,10 @@ export function FaturamentoChart({ data }: FaturamentoChartProps) {
     { name: 'Atrasadas', valor: data.atrasadas },
   ] : [];
   return (
-    <div className="card-stats h-[300px]">
+    <div className="card-stats h-[450px]">
       <h3 className="font-semibold mb-4">Status das Mensalidades</h3>
       
-      <ResponsiveContainer width="100%" height="120%">
+      <ResponsiveContainer width="100%" height="95%">
         <BarChart data={chartData}>
           <CartesianGrid strokeDasharray="3 3" stroke="#444444" />
           <XAxis dataKey="name" stroke="#888888" />
