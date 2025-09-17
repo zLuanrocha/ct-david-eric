@@ -30,9 +30,6 @@ export function ModalidadesChart({ data }: ModalidadesChartProps) {
               {data.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={entry.color} />
               ))}
-            </Pie>
-            <Tooltip />
-          </PieChart>
         </ResponsiveContainer>
       </CardContent>
     </Card>
