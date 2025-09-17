@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 
 interface ModalidadesChartProps {
   data: {
@@ -30,6 +30,10 @@ export function ModalidadesChart({ data }: ModalidadesChartProps) {
               {data.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={entry.color} />
               ))}
+            </Pie>
+            <Tooltip />
+            {/* Legend removida */}
+          </PieChart>
         </ResponsiveContainer>
       </CardContent>
     </Card>
