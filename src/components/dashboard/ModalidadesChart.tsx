@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 interface FaturamentoMensalChartProps {
@@ -7,16 +7,14 @@ interface FaturamentoMensalChartProps {
     mensalidades: number;
     vendas: number;
   }[];
-  chartHeightPercent?: string | number; // permite definir o % de altura do gráfico
+  chartHeightPercent?: string | number; // controla altura do gráfico
 }
 
 export function ModalidadesChart({ data, chartHeightPercent = "85%" }: FaturamentoMensalChartProps) {
   return (
     <Card className="h-[450px]">
-      <CardHeader>
-        <CardTitle>Faturamento Mensal</CardTitle>
-      </CardHeader>
       <CardContent className="h-full">
+        <CardTitle className="mb-4">Faturamento Mensal</CardTitle>
         <ResponsiveContainer width="100%" height={chartHeightPercent}>
           <BarChart 
             data={data} 
