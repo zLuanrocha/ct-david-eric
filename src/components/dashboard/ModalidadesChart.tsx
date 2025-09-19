@@ -41,7 +41,7 @@ export function ModalidadesChart({ data }: FaturamentoMensalChartProps) {
                 color: 'hsl(var(--popover-foreground))'
               }}
             />
-            <Bar dataKey="mensalidades" name="mensalidades" fill="hsl(var(--primary))" />
+            <Bar dataKey="mensalidades" name="mensalidades" fill="#ffffff" />
             <Bar dataKey="vendas" name="vendas" fill="hsl(var(--secondary))" />
           </BarChart>
         </ResponsiveContainer>
