@@ -12,9 +12,7 @@ interface FaturamentoMensalChartProps {
 export function ModalidadesChart({ data }: FaturamentoMensalChartProps) {
   return (
     <Card>
-      <CardHeader>
         <CardTitle>Faturamento Mensal</CardTitle>
-      </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={390}>
           <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
