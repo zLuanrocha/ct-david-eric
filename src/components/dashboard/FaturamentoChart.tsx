@@ -1,4 +1,3 @@
-
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 interface FaturamentoChartProps {
@@ -15,6 +14,7 @@ export function FaturamentoChart({ data }: FaturamentoChartProps) {
     { name: 'Pendentes', valor: data.pendentes },
     { name: 'Atrasadas', valor: data.atrasadas },
   ] : [];
+  
   return (
     <div className="card-stats h-[450px]">
       <h3 className="font-semibold mb-4">Status das Mensalidades</h3>
