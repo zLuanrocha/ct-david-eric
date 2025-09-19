@@ -25,7 +25,7 @@ export default function Alunos() {
   const [isAddingAluno, setIsAddingAluno] = useState(false);
   const [selectedAluno, setSelectedAluno] = useState<Aluno | null>(null);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
-  const { alunos, professores, turmas, loading, addAluno, setAlunos } = useAppData();
+  const { alunos, professores, turmas, loading, addAluno, updateAluno, deleteAluno } = useAppData();
   const { toast } = useToast();
 
   // Criar listas dinâmicas de professores e turmas
@@ -45,11 +45,7 @@ export default function Alunos() {
   const handleSubmitAluno = (alunoData: Omit<Aluno, 'id' | 'id_ct' | 'dataCadastro'>) => {
     if (selectedAluno) {
       // Editar aluno existente
-      setAlunos(prev => prev.map(a => 
-        a.id === selectedAluno.id 
-          ? { ...alunoData, id: selectedAluno.id, id_ct: 'ct1', dataCadastro: selectedAluno.dataCadastro }
-          : a
-      ));
+      updateAluno(selectedAluno.id, { ...alunoData, dataCadastro: selectedAluno.dataCadastro });
       setSelectedAluno(null);
       toast({
         title: "Aluno atualizado",
@@ -72,7 +68,7 @@ export default function Alunos() {
   };
 
   const handleDelete = (id: string) => {
-    setAlunos(prev => prev.filter(aluno => aluno.id !== id));
+    deleteAluno(id);
     toast({
       title: "Aluno excluído",
       description: "O aluno foi excluído com sucesso.",

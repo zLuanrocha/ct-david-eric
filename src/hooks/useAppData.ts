@@ -136,66 +136,7 @@ export function useAppData() {
     loadData();
   }, [user]);
 
-  // Gerar mensalidades automaticamente baseado na data de matrícula
-  useEffect(() => {
-    const generatedMensalidades: Mensalidade[] = alunos.flatMap(aluno => {
-      if (aluno.status !== 'Ativo') return [];
-      
-      const mensalidadesAluno: Mensalidade[] = [];
-      const dataMatricula = new Date(aluno.dataMatricula);
-      const hoje = new Date();
-      
-      // Calcular quantas mensalidades devem existir desde a matrícula
-      let dataVencimento = new Date(dataMatricula);
-      dataVencimento.setDate(dataVencimento.getDate() + 30); // Primeira mensalidade vence 30 dias após matrícula
-      
-      let contador = 1;
-      while (dataVencimento <= hoje) {
-        const isPago = Math.random() > 0.3; // 70% chance de estar pago para mensalidades existentes
-        const isAtrasado = !isPago && dataVencimento < hoje;
-        
-        mensalidadesAluno.push({
-          id: `${aluno.id}-${contador}`,
-          alunoId: aluno.id,
-          alunoNome: aluno.nome,
-          mes: dataVencimento.getMonth() + 1,
-          ano: dataVencimento.getFullYear(),
-          valor: aluno.valorMensalidade,
-          valorFinal: aluno.valorMensalidade,
-          statusPagamento: isPago ? 'Pago' : (isAtrasado ? 'Atrasado' : 'Pendente'),
-          dataPagamento: isPago ? new Date(dataVencimento.getFullYear(), dataVencimento.getMonth(), Math.floor(Math.random() * 20) + 1).toISOString().split('T')[0] : undefined,
-          dataVencimento: dataVencimento.toISOString().split('T')[0],
-          formaPagamento: isPago ? ['PIX', 'Dinheiro', 'Cartão'][Math.floor(Math.random() * 3)] : undefined,
-          id_ct: 'ct1'
-        });
-        
-        // Próxima mensalidade vence 30 dias depois
-        dataVencimento = new Date(dataVencimento);
-        dataVencimento.setDate(dataVencimento.getDate() + 30);
-        contador++;
-      }
-      
-      // Sempre gerar a próxima mensalidade pendente (se ainda não existe)
-      if (dataVencimento > hoje) {
-        mensalidadesAluno.push({
-          id: `${aluno.id}-${contador}`,
-          alunoId: aluno.id,
-          alunoNome: aluno.nome,
-          mes: dataVencimento.getMonth() + 1,
-          ano: dataVencimento.getFullYear(),
-          valor: aluno.valorMensalidade,
-          valorFinal: aluno.valorMensalidade,
-          statusPagamento: 'Pendente',
-          dataVencimento: dataVencimento.toISOString().split('T')[0],
-          id_ct: 'ct1'
-        });
-      }
-      
-      return mensalidadesAluno;
-    });
-    
-    setMensalidades(generatedMensalidades);
-  }, [alunos]);
+  // Remover geração automática de mensalidades - será feito via Supabase
 
   // Atualizar turmas dos professores quando turmas mudam
   useEffect(() => {
@@ -469,6 +410,150 @@ export function useAppData() {
     }
   };
 
+  const updateTurma = async (turmaId: string, updates: Partial<Turma>) => {
+    if (!user) return;
+    
+    try {
+      const dbUpdates: any = {};
+      if (updates.nome) dbUpdates.nome = updates.nome;
+      if (updates.professorId) dbUpdates.professor_id = updates.professorId;
+      if (updates.professorNome) dbUpdates.professor_nome = updates.professorNome;
+      if (updates.professoresIds) dbUpdates.professores_ids = updates.professoresIds;
+      if (updates.professoresNomes) dbUpdates.professores_nomes = updates.professoresNomes;
+      if (updates.dias) dbUpdates.dias = updates.dias;
+      if (updates.horario) dbUpdates.horario = updates.horario;
+      if (updates.nivel) dbUpdates.nivel = updates.nivel;
+      if (updates.capacidadeMaxima) dbUpdates.capacidade_maxima = updates.capacidadeMaxima;
+
+      const { error } = await supabase
+        .from('turmas')
+        .update(dbUpdates)
+        .eq('id', turmaId);
+
+      if (error) throw error;
+
+      setTurmas(prev => prev.map(t => 
+        t.id === turmaId ? { ...t, ...updates } : t
+      ));
+    } catch (error) {
+      console.error('Erro ao atualizar turma:', error);
+    }
+  };
+
+  const deleteTurma = async (turmaId: string) => {
+    if (!user) return;
+    
+    try {
+      const { error } = await supabase
+        .from('turmas')
+        .delete()
+        .eq('id', turmaId);
+
+      if (error) throw error;
+
+      setTurmas(prev => prev.filter(t => t.id !== turmaId));
+    } catch (error) {
+      console.error('Erro ao deletar turma:', error);
+    }
+  };
+
+  const updateAluno = async (alunoId: string, updates: Partial<Aluno>) => {
+    if (!user) return;
+    
+    try {
+      const dbUpdates: any = {};
+      if (updates.nome) dbUpdates.nome = updates.nome;
+      if (updates.dataNascimento) dbUpdates.data_nascimento = updates.dataNascimento;
+      if (updates.dataMatricula) dbUpdates.data_matricula = updates.dataMatricula;
+      if (updates.professorId) dbUpdates.professor_id = updates.professorId;
+      if (updates.professorNome) dbUpdates.professor_nome = updates.professorNome;
+      if (updates.professoresNomes) dbUpdates.professores_nomes = updates.professoresNomes;
+      if (updates.turmaId) dbUpdates.turma_id = updates.turmaId;
+      if (updates.turmaNome) dbUpdates.turma_nome = updates.turmaNome;
+      if (updates.valorMensalidade) dbUpdates.valor_mensalidade = updates.valorMensalidade;
+      if (updates.email) dbUpdates.email = updates.email;
+      if (updates.telefone) dbUpdates.telefone = updates.telefone;
+      if (updates.status) dbUpdates.status = updates.status;
+      if (updates.graduacao) dbUpdates.graduacao = updates.graduacao;
+
+      const { error } = await supabase
+        .from('alunos')
+        .update(dbUpdates)
+        .eq('id', alunoId);
+
+      if (error) throw error;
+
+      setAlunos(prev => prev.map(a => 
+        a.id === alunoId ? { ...a, ...updates } : a
+      ));
+    } catch (error) {
+      console.error('Erro ao atualizar aluno:', error);
+    }
+  };
+
+  const deleteAluno = async (alunoId: string) => {
+    if (!user) return;
+    
+    try {
+      const { error } = await supabase
+        .from('alunos')
+        .delete()
+        .eq('id', alunoId);
+
+      if (error) throw error;
+
+      setAlunos(prev => prev.filter(a => a.id !== alunoId));
+    } catch (error) {
+      console.error('Erro ao deletar aluno:', error);
+    }
+  };
+
+  const updateProfessor = async (professorId: string, updates: Partial<Professor>) => {
+    if (!user) return;
+    
+    try {
+      const dbUpdates: any = {};
+      if (updates.nome) dbUpdates.nome = updates.nome;
+      if (updates.email) dbUpdates.email = updates.email;
+      if (updates.telefone) dbUpdates.telefone = updates.telefone;
+      if (updates.especialidade) dbUpdates.especialidade = updates.especialidade;
+      if (updates.percentual !== undefined) dbUpdates.percentual = updates.percentual;
+      if (updates.dataContratacao) dbUpdates.data_contratacao = updates.dataContratacao;
+      if (updates.status) dbUpdates.status = updates.status;
+      if (updates.turmas) dbUpdates.turmas = updates.turmas;
+
+      const { error } = await supabase
+        .from('professores')
+        .update(dbUpdates)
+        .eq('id', professorId);
+
+      if (error) throw error;
+
+      setProfessores(prev => prev.map(p => 
+        p.id === professorId ? { ...p, ...updates } : p
+      ));
+    } catch (error) {
+      console.error('Erro ao atualizar professor:', error);
+    }
+  };
+
+  const deleteProfessor = async (professorId: string) => {
+    if (!user) return;
+    
+    try {
+      const { error } = await supabase
+        .from('professores')
+        .delete()
+        .eq('id', professorId);
+
+      if (error) throw error;
+
+      setProfessores(prev => prev.filter(p => p.id !== professorId));
+    } catch (error) {
+      console.error('Erro ao deletar professor:', error);
+    }
+  };
+
   const updateMensalidade = async (mensalidadeId: string, updates: Partial<Mensalidade>) => {
     if (!user) return;
     
@@ -615,8 +700,14 @@ export function useAppData() {
     loading,
     getDashboardStats,
     addTurma,
+    updateTurma,
+    deleteTurma,
     addAluno,
+    updateAluno,
+    deleteAluno,
     addProfessor,
+    updateProfessor,
+    deleteProfessor,
     registrarPagamento,
     updateMensalidade,
     deleteMensalidade,

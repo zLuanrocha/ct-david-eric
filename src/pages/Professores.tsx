@@ -26,7 +26,7 @@ interface Lancamento {
 export default function Professores() {
   const [isAddingProfessor, setIsAddingProfessor] = useState(false);
   const [selectedProfessor, setSelectedProfessor] = useState<Professor | null>(null);
-  const { professores, loading, addProfessor, setProfessores } = useAppData();
+  const { professores, loading, addProfessor, updateProfessor, deleteProfessor } = useAppData();
   const { toast } = useToast();
 
   const [lancamentos, setLancamentos] = useState<Lancamento[]>([
@@ -59,11 +59,7 @@ export default function Professores() {
   const handleSubmitProfessor = (professorData: Omit<Professor, 'id' | 'id_ct' | 'turmas'>) => {
     if (selectedProfessor) {
       // Editar professor existente
-      setProfessores(prev => prev.map(p => 
-        p.id === selectedProfessor.id 
-          ? { ...professorData, id: selectedProfessor.id, turmas: selectedProfessor.turmas, id_ct: 'ct1' } 
-          : p
-      ));
+      updateProfessor(selectedProfessor.id, { ...professorData, turmas: selectedProfessor.turmas });
       setSelectedProfessor(null);
       toast({
         title: "Professor atualizado",
@@ -86,7 +82,7 @@ export default function Professores() {
   };
 
   const handleDeleteProfessor = (id: string) => {
-    setProfessores(prev => prev.filter(professor => professor.id !== id));
+    deleteProfessor(id);
     // Também remove os lançamentos associados
     setLancamentos(prev => prev.filter(lancamento => lancamento.professorId !== id));
     toast({

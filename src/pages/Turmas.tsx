@@ -13,16 +13,12 @@ import { Turma } from "@/types";
 export default function Turmas() {
   const [isAddingTurma, setIsAddingTurma] = useState(false);
   const [selectedTurma, setSelectedTurma] = useState<Turma | null>(null);
-  const { turmas, professores, loading, addTurma, setTurmas, getAlunosMatriculadosPorTurma } = useAppData();
+  const { turmas, professores, loading, addTurma, updateTurma, deleteTurma, getAlunosMatriculadosPorTurma } = useAppData();
 
   const handleSubmitTurma = (turmaData: Omit<Turma, 'id' | 'id_ct'>) => {
     if (selectedTurma) {
       // Editar turma existente
-      setTurmas(prev => prev.map(t => 
-        t.id === selectedTurma.id 
-          ? { ...turmaData, id: selectedTurma.id, id_ct: 'ct1' }
-          : t
-      ));
+      updateTurma(selectedTurma.id, turmaData);
       setSelectedTurma(null);
     } else {
       // Adicionar nova turma
@@ -37,7 +33,7 @@ export default function Turmas() {
   };
 
   const handleDeleteTurma = (id: string) => {
-    setTurmas(prev => prev.filter(turma => turma.id !== id));
+    deleteTurma(id);
   };
 
   const getNivelBadgeColor = (nivel: string) => {
@@ -109,12 +105,15 @@ export default function Turmas() {
                         return (
                           <TableRow key={turma.id}>
                             <TableCell className="font-medium">{turma.nome}</TableCell>
-                            <TableCell>
-                              <div className="flex items-center gap-2">
-                                <Users size={16} className="text-ctdavid-light-gray" />
-                                {turma.professorNome}
-                              </div>
-                            </TableCell>
+                             <TableCell>
+                               <div className="flex items-center gap-2">
+                                 <Users size={16} className="text-ctdavid-light-gray" />
+                                 {turma.professoresNomes && turma.professoresNomes.length > 0 
+                                   ? turma.professoresNomes.join(' e ')
+                                   : turma.professorNome
+                                 }
+                               </div>
+                             </TableCell>
                             <TableCell>
                               <div className="flex flex-wrap gap-1">
                                 {turma.dias.map((dia) => (
