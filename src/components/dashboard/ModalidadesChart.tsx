@@ -17,7 +17,7 @@ export function ModalidadesChart({ data }: FaturamentoMensalChartProps) {
         <h3 className="font-semibold mb-4">Faturamento Mensal</h3>
 
         <ResponsiveContainer width="100%" height="85%">
-          <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+          <BarChart data={data} margin={{ top: 40, right: 30, left: 20, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
             <XAxis 
               dataKey="mes" 
