@@ -148,6 +148,35 @@ export function useAppData() {
     })));
   }, [turmas]);
 
+  const getFaturamentoMensal = () => {
+    const currentYear = new Date().getFullYear();
+    const meses = [
+      'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
+      'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'
+    ];
+    
+    return meses.map((mes, index) => {
+      const mesNumero = index + 1;
+      
+      const mensalidadesMes = mensalidades
+        .filter(m => m.mes === mesNumero && m.ano === currentYear && m.statusPagamento === 'Pago')
+        .reduce((acc, m) => acc + m.valorFinal, 0);
+      
+      const vendasMes = produtosVendidos
+        .filter(p => {
+          const dataVenda = new Date(p.dataVenda);
+          return dataVenda.getMonth() + 1 === mesNumero && dataVenda.getFullYear() === currentYear;
+        })
+        .reduce((acc, p) => acc + (p.valor * p.quantidade), 0);
+      
+      return {
+        mes,
+        mensalidades: mensalidadesMes,
+        vendas: vendasMes
+      };
+    });
+  };
+
   const getDashboardStats = (filtroMes?: number, filtroAno?: number): DashboardStats => {
     const currentMonth = filtroMes || getCurrentMonth();
     const currentYear = filtroAno || getCurrentYear();
@@ -699,6 +728,7 @@ export function useAppData() {
     produtosVendidos,
     loading,
     getDashboardStats,
+    getFaturamentoMensal,
     addTurma,
     updateTurma,
     deleteTurma,

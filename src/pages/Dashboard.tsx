@@ -15,7 +15,7 @@ export default function Dashboard() {
   const [filtroMes, setFiltroMes] = useState(currentDate.getMonth() + 1);
   const [filtroAno, setFiltroAno] = useState(currentDate.getFullYear());
   
-  const { getDashboardStats, mensalidades, alunos, professores, loading } = useAppData();
+  const { getDashboardStats, getFaturamentoMensal, mensalidades, alunos, professores, loading } = useAppData();
   const stats = getDashboardStats(filtroMes, filtroAno);
 
   // Chart mensalidades (usando useMemo para otimizar)
@@ -35,21 +35,10 @@ export default function Dashboard() {
     ];
   }, [mensalidades, filtroMes, filtroAno]);
 
-  // Chart alunos por professor (cores dinâmicas)
-  const alunosPorProfessor = useMemo(() => {
-    const cores = ["#E53935", "#444444", "#888888", "#FFC107", "#4CAF50", "#2196F3"];
-    return professores.map((professor, index) => {
-      const alunosCount = alunos.filter(
-        (aluno) => aluno.professorId === professor.id && aluno.status === "Ativo"
-      ).length;
-
-      return {
-        name: professor.nome,
-        alunos: alunosCount,
-        color: cores[index % cores.length],
-      };
-    });
-  }, [professores, alunos]);
+  // Chart faturamento mensal
+  const faturamentoMensal = useMemo(() => {
+    return getFaturamentoMensal();
+  }, [getFaturamentoMensal]);
 
   const meses = [
     { value: 1, label: "Janeiro" },
@@ -139,7 +128,7 @@ export default function Dashboard() {
       {/* Gráficos principais */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <FaturamentoChart data={stats.chartData} />
-        <ModalidadesChart data={alunosPorProfessor} />
+        <ModalidadesChart data={faturamentoMensal} />
       </div>
 
       {/* Gráfico de mensalidades + pagamentos */}

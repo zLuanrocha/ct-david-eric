@@ -1,39 +1,49 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
-interface ModalidadesChartProps {
+interface FaturamentoMensalChartProps {
   data: {
-    name: string;
-    alunos: number;
-    color: string;
+    mes: string;
+    mensalidades: number;
+    vendas: number;
   }[];
 }
 
-export function ModalidadesChart({ data }: ModalidadesChartProps) {
+export function ModalidadesChart({ data }: FaturamentoMensalChartProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Alunos por Professor</CardTitle>
+        <CardTitle>Faturamento Mensal</CardTitle>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={250}>
-          <PieChart>
-            <Pie
-              data={data}
-              dataKey="alunos"
-              nameKey="name"
-              outerRadius={80}
-              label={({ name, percent }) =>
-                `${name}: ${(percent * 100).toFixed(0)}%`
-              }
-            >
-              {data.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
-              ))}
-            </Pie>
-            <Tooltip />
-            {/* Legend removida */}
-          </PieChart>
+          <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+            <XAxis 
+              dataKey="mes" 
+              stroke="hsl(var(--muted-foreground))"
+              fontSize={12}
+            />
+            <YAxis 
+              stroke="hsl(var(--muted-foreground))"
+              fontSize={12}
+              tickFormatter={(value) => `R$${(value/1000).toFixed(0)}k`}
+            />
+            <Tooltip 
+              formatter={(value, name) => [
+                `R$ ${typeof value === 'number' ? value.toFixed(2) : value}`, 
+                name === 'mensalidades' ? 'Mensalidades' : 'Vendas'
+              ]}
+              contentStyle={{ 
+                backgroundColor: 'hsl(var(--popover))', 
+                border: '1px solid hsl(var(--border))', 
+                borderRadius: '6px',
+                color: 'hsl(var(--popover-foreground))'
+              }}
+            />
+            <Bar dataKey="mensalidades" name="mensalidades" fill="hsl(var(--primary))" />
+            <Bar dataKey="vendas" name="vendas" fill="hsl(var(--secondary))" />
+          </BarChart>
         </ResponsiveContainer>
       </CardContent>
     </Card>
