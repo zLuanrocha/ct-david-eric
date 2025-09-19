@@ -9,14 +9,14 @@ interface FaturamentoMensalChartProps {
   }[];
 }
 
-export function FaturamentoMensalChart({ data }: FaturamentoMensalChartProps) {
+export function ModalidadesChart({ data }: FaturamentoMensalChartProps) {
   return (
     <Card className="h-[450px]">
-      <CardContent className="h-full flex flex-col pt-6"> {/* Adicionado pt-6 para padding top e flex-col */}
-        {/* Título com mesmo estilo do "Status das Mensalidades" */}
-        <h3 className="font-semibold mb-4 px-2">Faturamento Mensal</h3> {/* Adicionado mb-4 e px-2 para alinhar com o possível padding da esquerda */}
+      <CardContent className="h-full flex flex-col pt-4">
+        {/* Título com padding consistente */}
+        <h3 className="font-semibold px-4 pb-4">Faturamento Mensal</h3>
 
-        <div className="flex-1"> {/* Container flexível para o gráfico */}
+        <div className="flex-1">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 0, right: 30, left: 20, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
@@ -42,7 +42,7 @@ export function FaturamentoMensalChart({ data }: FaturamentoMensalChartProps) {
                   color: 'hsl(var(--popover-foreground))'
                 }}
               />
-              <Bar dataKey="mensalidades" name="Mensalidades" fill="hsl(var(--primary))" />
+              <Bar dataKey="mensalidades" name="Mensalidades" fill="#ffffff" />
               <Bar dataKey="vendas" name="Vendas" fill="hsl(var(--secondary))" />
             </BarChart>
           </ResponsiveContainer>
@@ -50,4 +50,3 @@ export function FaturamentoMensalChart({ data }: FaturamentoMensalChartProps) {
       </CardContent>
     </Card>
   );
-}
