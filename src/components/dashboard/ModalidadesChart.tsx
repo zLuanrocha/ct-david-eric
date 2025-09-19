@@ -16,8 +16,8 @@ export function ModalidadesChart({ data }: FaturamentoMensalChartProps) {
         <CardTitle>Faturamento Mensal</CardTitle>
       </CardHeader>
       <CardContent>
-        <ResponsiveContainer width="100%" height={250}>
-          BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+        <ResponsiveContainer width="100%" height={390}>
+          <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
             <XAxis 
               dataKey="mes" 
@@ -41,7 +41,7 @@ export function ModalidadesChart({ data }: FaturamentoMensalChartProps) {
                 color: 'hsl(var(--popover-foreground))'
               }}
             />
-            <Bar dataKey="mensalidades" name="mensalidades" fill="hsl(var(--primary))" />
+            <Bar dataKey="mensalidades" name="mensalidades" fill="#ffffff" />
             <Bar dataKey="vendas" name="vendas" fill="hsl(var(--secondary))" />
           </BarChart>
         </ResponsiveContainer>
