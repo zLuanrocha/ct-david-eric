@@ -7,16 +7,17 @@ interface FaturamentoMensalChartProps {
     mensalidades: number;
     vendas: number;
   }[];
+  chartHeightPercent?: string | number; // permite definir o % de altura do gráfico
 }
 
-export function ModalidadesChart({ data }: FaturamentoMensalChartProps) {
+export function ModalidadesChart({ data, chartHeightPercent = "85%" }: FaturamentoMensalChartProps) {
   return (
-    <Card>
+    <Card className="h-[450px]">
       <CardHeader>
         <CardTitle>Faturamento Mensal</CardTitle>
       </CardHeader>
-      <CardContent>
-        <ResponsiveContainer width="100%" height={390}>
+      <CardContent className="h-full">
+        <ResponsiveContainer width="100%" height={chartHeightPercent}>
           <BarChart 
             data={data} 
             margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
@@ -56,4 +57,3 @@ export function ModalidadesChart({ data }: FaturamentoMensalChartProps) {
     </Card>
   );
 }
-
