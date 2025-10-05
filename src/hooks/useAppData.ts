@@ -143,7 +143,10 @@ export function useAppData() {
     setProfessores(prev => prev.map(professor => ({
       ...professor,
       turmas: turmas
-        .filter(turma => turma.professorId === professor.id)
+        .filter(turma => 
+          turma.professorId === professor.id || 
+          (turma.professoresIds && turma.professoresIds.includes(professor.id))
+        )
         .map(turma => turma.id)
     })));
   }, [turmas]);

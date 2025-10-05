@@ -127,8 +127,22 @@ export default function Dashboard() {
       
       {/* Gráficos principais */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <FaturamentoChart data={stats.chartData} />
-        <ModalidadesChart data={faturamentoMensal} />
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle>Status das Mensalidades</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <FaturamentoChart data={stats.chartData} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle>Faturamento Mensal</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ModalidadesChart data={faturamentoMensal} />
+          </CardContent>
+        </Card>
       </div>
 
       {/* Gráfico de mensalidades + pagamentos */}

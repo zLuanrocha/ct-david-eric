@@ -172,11 +172,11 @@ export function ImportPreview({
         }
       });
 
-      // Verificar duplicatas
-      const isDuplicate = existingAlunos.some(existing => 
+      // Verificar duplicatas apenas se o aluno tiver nome
+      const isDuplicate = aluno.nome ? existingAlunos.some(existing => 
         existing.nome.toLowerCase() === aluno.nome?.toLowerCase() &&
         existing.dataNascimento === aluno.dataNascimento
-      );
+      ) : false;
 
       if (isDuplicate) {
         warnings.push('Aluno já existe no sistema');

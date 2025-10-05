@@ -79,17 +79,19 @@ export function Sidebar() {
 
   if (isMobile) {
     return (
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-ctdavid-black border-t border-ctdavid-gray/20 flex justify-around py-2">
-        {menuItems.map((item) => (
-          <Link
-            key={item.path}
-            to={item.path}
-            className="flex flex-col items-center p-2 text-sm text-ctdavid-light-gray hover:text-ctdavid-white"
-          >
-            <item.icon size={20} />
-            <span className="text-xs mt-1">{item.label}</span>
-          </Link>
-        ))}
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-ctdavid-black border-t border-ctdavid-gray/20 overflow-x-auto">
+        <div className="flex justify-start min-w-max px-2 py-2 gap-1">
+          {menuItems.map((item) => (
+            <Link
+              key={item.path}
+              to={item.path}
+              className="flex flex-col items-center p-2 text-sm text-ctdavid-light-gray hover:text-ctdavid-white min-w-[70px]"
+            >
+              <item.icon size={20} />
+              <span className="text-xs mt-1 whitespace-nowrap">{item.label}</span>
+            </Link>
+          ))}
+        </div>
       </div>
     );
   }
