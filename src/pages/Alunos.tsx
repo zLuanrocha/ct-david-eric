@@ -140,7 +140,7 @@ export default function Alunos() {
                     <DropdownMenuTrigger asChild>
                       <Button variant="outline" className="w-[160px] justify-between">
                         <Filter className="mr-2 h-4 w-4" />
-                        {professorFiltro}
+                        {professorFiltro === "Todos" ? "Professores" : professorFiltro}
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="w-[160px]">
@@ -167,7 +167,7 @@ export default function Alunos() {
                     <DropdownMenuTrigger asChild>
                       <Button variant="outline" className="w-[130px] justify-between">
                         <Filter className="mr-2 h-4 w-4" />
-                        {turmaFiltro}
+                        {turmaFiltro === "Todas" ? "Turmas" : turmaFiltro}
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="w-[130px]">
