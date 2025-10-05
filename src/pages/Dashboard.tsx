@@ -4,18 +4,17 @@ import { StatCard } from "@/components/dashboard/StatCard";
 import { RecentPayments } from "@/components/dashboard/RecentPayments";
 import { ModalidadesChart } from "@/components/dashboard/ModalidadesChart";
 import { FaturamentoChart } from "@/components/dashboard/FaturamentoChart";
+import { VendasLojaChart } from "@/components/dashboard/VendasLojaChart";
 import { Layout } from "@/components/layout/Layout";
 import { useAppData } from "@/hooks/useAppData";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from "recharts";
 
 export default function Dashboard() {
   const currentDate = new Date();
   const [filtroMes, setFiltroMes] = useState(currentDate.getMonth() + 1);
   const [filtroAno, setFiltroAno] = useState(currentDate.getFullYear());
   
-  const { getDashboardStats, getFaturamentoMensal, mensalidades, alunos, professores, loading } = useAppData();
+  const { getDashboardStats, getFaturamentoMensal, mensalidades, alunos, professores, produtosVendidos, loading } = useAppData();
   const stats = getDashboardStats(filtroMes, filtroAno);
 
   // Chart mensalidades (usando useMemo para otimizar)
@@ -39,6 +38,28 @@ export default function Dashboard() {
   const faturamentoMensal = useMemo(() => {
     return getFaturamentoMensal();
   }, [getFaturamentoMensal]);
+
+  // Chart vendas da loja por produto
+  const chartVendasLoja = useMemo(() => {
+    const vendasDoMes = produtosVendidos.filter(venda => {
+      const dataVenda = new Date(venda.dataVenda);
+      return dataVenda.getMonth() + 1 === filtroMes && dataVenda.getFullYear() === filtroAno;
+    });
+
+    const vendasPorProduto = vendasDoMes.reduce((acc, venda) => {
+      const produto = venda.produto;
+      acc[produto] = (acc[produto] || 0) + venda.valor * venda.quantidade;
+      return acc;
+    }, {} as Record<string, number>);
+
+    const cores = ["#E53935", "#4CAF50", "#2196F3", "#FFC107", "#9C27B0", "#FF5722", "#00BCD4"];
+    
+    return Object.entries(vendasPorProduto).map(([produto, valor], index) => ({
+      name: produto,
+      value: valor,
+      color: cores[index % cores.length]
+    }));
+  }, [produtosVendidos, filtroMes, filtroAno]);
 
   const meses = [
     { value: 1, label: "Janeiro" },
@@ -132,31 +153,17 @@ export default function Dashboard() {
           <FaturamentoChart data={stats.chartData} />
         </div>
         <div className="card-stats">
-          <h3 className="font-semibold text-ctdavid-white mb-4">Vendas da Loja</h3>
+          <h3 className="font-semibold text-ctdavid-white mb-4">Faturamento Mensal</h3>
           <ModalidadesChart data={faturamentoMensal} />
         </div>
       </div>
 
-      {/* Gráfico de mensalidades + pagamentos */}
+      {/* Segundo bloco de gráficos */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Status das Mensalidades</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={250}>
-              <PieChart>
-                <Pie data={chartMensalidades} dataKey="value" nameKey="name" outerRadius={80}>
-                  {chartMensalidades.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
+        <div className="card-stats">
+          <h3 className="font-semibold text-ctdavid-white mb-4">Vendas da Loja</h3>
+          <VendasLojaChart data={chartVendasLoja} />
+        </div>
 
         <RecentPayments />
       </div>
