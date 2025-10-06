@@ -319,13 +319,99 @@ export function useAppData() {
     }
   };
 
+  // Função auxiliar para criar mensalidades recorrentes
+  const criarMensalidadesRecorrentes = async (
+    alunoId: string, 
+    alunoNome: string, 
+    valorMensalidade: number, 
+    dataInicio: string,
+    mesesAFrente: number = 12
+  ) => {
+    try {
+      const dataInicialVencimento = new Date(dataInicio);
+      dataInicialVencimento.setMonth(dataInicialVencimento.getMonth() + 1);
+      
+      const mensalidadesParaInserir = [];
+      
+      for (let i = 0; i < mesesAFrente; i++) {
+        const dataVencimento = new Date(dataInicialVencimento);
+        dataVencimento.setMonth(dataVencimento.getMonth() + i);
+        
+        mensalidadesParaInserir.push({
+          aluno_id: alunoId,
+          aluno_nome: alunoNome,
+          mes: dataVencimento.getMonth() + 1,
+          ano: dataVencimento.getFullYear(),
+          valor: valorMensalidade,
+          valor_final: valorMensalidade,
+          status_pagamento: 'Pendente',
+          data_vencimento: dataVencimento.toISOString().split('T')[0],
+          id_ct: 'ct1'
+        });
+      }
+      
+      const { data: mensalidadesData, error } = await supabase
+        .from('mensalidades')
+        .insert(mensalidadesParaInserir)
+        .select();
+      
+      if (error) throw error;
+      
+      if (mensalidadesData) {
+        const novasMensalidades: Mensalidade[] = mensalidadesData.map(m => ({
+          id: m.id,
+          alunoId: m.aluno_id,
+          alunoNome: m.aluno_nome,
+          mes: m.mes,
+          ano: m.ano,
+          valor: Number(m.valor),
+          valorFinal: Number(m.valor_final),
+          statusPagamento: m.status_pagamento as "Pago" | "Pendente" | "Atrasado",
+          dataPagamento: m.data_pagamento,
+          dataVencimento: m.data_vencimento,
+          formaPagamento: m.forma_pagamento,
+          desconto: m.desconto ? Number(m.desconto) : undefined,
+          id_ct: m.id_ct
+        }));
+        
+        setMensalidades(prev => [...prev, ...novasMensalidades]);
+      }
+    } catch (error) {
+      console.error('Erro ao criar mensalidades recorrentes:', error);
+    }
+  };
+
+  // Função auxiliar para deletar mensalidades futuras
+  const deletarMensalidadesFuturas = async (alunoId: string, dataReferencia: string) => {
+    try {
+      const { error } = await supabase
+        .from('mensalidades')
+        .delete()
+        .eq('aluno_id', alunoId)
+        .eq('status_pagamento', 'Pendente')
+        .gte('data_vencimento', dataReferencia);
+      
+      if (error) throw error;
+      
+      setMensalidades(prev => 
+        prev.filter(m => 
+          !(m.alunoId === alunoId && 
+            m.statusPagamento === 'Pendente' && 
+            m.dataVencimento >= dataReferencia)
+        )
+      );
+    } catch (error) {
+      console.error('Erro ao deletar mensalidades futuras:', error);
+    }
+  };
+
   const addAluno = async (aluno: Omit<Aluno, 'id' | 'id_ct' | 'dataCadastro'>) => {
     if (!user) return;
     
     try {
       const professor = professores.find(p => p.id === aluno.professorId);
       const turma = turmas.find(t => t.id === aluno.turmaId);
-      
+
       const { data, error } = await supabase
         .from('alunos')
         .insert({
@@ -370,45 +456,15 @@ export function useAppData() {
         };
         setAlunos(prev => [...prev, newAluno]);
 
-        // Gerar primeira mensalidade automaticamente
+        // Gerar mensalidades recorrentes automaticamente se o aluno estiver ativo
         if (aluno.status === 'Ativo') {
-          const dataVencimento = new Date(aluno.dataMatricula);
-          dataVencimento.setDate(dataVencimento.getDate() + 30);
-          
-          const { data: mensalidadeData } = await supabase
-            .from('mensalidades')
-            .insert({
-              aluno_id: data.id,
-              aluno_nome: data.nome,
-              mes: dataVencimento.getMonth() + 1,
-              ano: dataVencimento.getFullYear(),
-              valor: aluno.valorMensalidade,
-              valor_final: aluno.valorMensalidade,
-              status_pagamento: 'Pendente',
-              data_vencimento: dataVencimento.toISOString().split('T')[0],
-              id_ct: 'ct1'
-            })
-            .select()
-            .single();
-
-          if (mensalidadeData) {
-            const novaMensalidade: Mensalidade = {
-              id: mensalidadeData.id,
-              alunoId: mensalidadeData.aluno_id,
-              alunoNome: mensalidadeData.aluno_nome,
-              mes: mensalidadeData.mes,
-              ano: mensalidadeData.ano,
-              valor: Number(mensalidadeData.valor),
-              valorFinal: Number(mensalidadeData.valor_final),
-              statusPagamento: mensalidadeData.status_pagamento as "Pago" | "Pendente" | "Atrasado",
-              dataPagamento: mensalidadeData.data_pagamento,
-              dataVencimento: mensalidadeData.data_vencimento,
-              formaPagamento: mensalidadeData.forma_pagamento,
-              desconto: mensalidadeData.desconto ? Number(mensalidadeData.desconto) : undefined,
-              id_ct: mensalidadeData.id_ct
-            };
-            setMensalidades(prev => [...prev, novaMensalidade]);
-          }
+          await criarMensalidadesRecorrentes(
+            data.id, 
+            data.nome, 
+            aluno.valorMensalidade, 
+            aluno.dataMatricula,
+            12 // Criar 12 meses de mensalidades
+          );
         }
       }
     } catch (error) {
@@ -509,6 +565,10 @@ export function useAppData() {
     if (!user) return;
     
     try {
+      // Buscar o aluno atual antes da atualização
+      const alunoAtual = alunos.find(a => a.id === alunoId);
+      if (!alunoAtual) return;
+      
       const dbUpdates: any = {};
       if (updates.nome) dbUpdates.nome = updates.nome;
       if (updates.dataNascimento) dbUpdates.data_nascimento = updates.dataNascimento;
@@ -534,6 +594,26 @@ export function useAppData() {
       setAlunos(prev => prev.map(a => 
         a.id === alunoId ? { ...a, ...updates } : a
       ));
+
+      // Verificar mudanças de status
+      if (updates.status && alunoAtual.status !== updates.status) {
+        const dataHoje = new Date().toISOString().split('T')[0];
+        
+        if (updates.status === 'Inativo') {
+          // Deletar todas as mensalidades pendentes futuras
+          await deletarMensalidadesFuturas(alunoId, dataHoje);
+        } else if (updates.status === 'Ativo') {
+          // Recriar mensalidades recorrentes a partir de hoje
+          const alunoAtualizado = { ...alunoAtual, ...updates };
+          await criarMensalidadesRecorrentes(
+            alunoId,
+            alunoAtualizado.nome,
+            alunoAtualizado.valorMensalidade,
+            dataHoje,
+            12
+          );
+        }
+      }
     } catch (error) {
       console.error('Erro ao atualizar aluno:', error);
     }
