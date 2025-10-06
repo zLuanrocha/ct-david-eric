@@ -14,47 +14,11 @@ import { useAppData } from "@/hooks/useAppData";
 import { useToast } from "@/hooks/use-toast";
 import { Professor } from "@/types";
 
-interface Lancamento {
-  id: string;
-  professorId: string;
-  tipo: "receita" | "desconto";
-  descricao: string;
-  valor: number;
-  data: string;
-}
-
 export default function Professores() {
   const [isAddingProfessor, setIsAddingProfessor] = useState(false);
   const [selectedProfessor, setSelectedProfessor] = useState<Professor | null>(null);
-  const { professores, loading, addProfessor, updateProfessor, deleteProfessor } = useAppData();
+  const { professores, lancamentos, loading, addProfessor, updateProfessor, deleteProfessor, addLancamento, deleteLancamento } = useAppData();
   const { toast } = useToast();
-
-  const [lancamentos, setLancamentos] = useState<Lancamento[]>([
-    {
-      id: "1",
-      professorId: "1",
-      tipo: "receita",
-      descricao: "Aula extra",
-      valor: 150,
-      data: "2024-04-15"
-    },
-    {
-      id: "2",
-      professorId: "1",
-      tipo: "desconto",
-      descricao: "Adiantamento",
-      valor: 200,
-      data: "2024-04-10"
-    },
-    {
-      id: "3",
-      professorId: "2",
-      tipo: "receita",
-      descricao: "Workshop",
-      valor: 300,
-      data: "2024-04-20"
-    }
-  ]);
 
   const handleSubmitProfessor = (professorData: Omit<Professor, 'id' | 'id_ct' | 'turmas'>) => {
     if (selectedProfessor) {
@@ -83,8 +47,6 @@ export default function Professores() {
 
   const handleDeleteProfessor = (id: string) => {
     deleteProfessor(id);
-    // Também remove os lançamentos associados
-    setLancamentos(prev => prev.filter(lancamento => lancamento.professorId !== id));
     toast({
       title: "Professor excluído",
       description: "O professor foi excluído com sucesso.",
@@ -92,20 +54,16 @@ export default function Professores() {
     });
   };
 
-  const handleAddLancamento = (lancamento: Omit<Lancamento, 'id'>) => {
-    const newLancamento = {
-      ...lancamento,
-      id: `${Date.now()}`,
-    };
-    setLancamentos([...lancamentos, newLancamento]);
+  const handleAddLancamento = async (lancamento: Omit<any, 'id' | 'id_ct'>) => {
+    await addLancamento(lancamento);
     toast({
       title: "Lançamento adicionado",
       description: "O lançamento foi registrado com sucesso.",
     });
   };
 
-  const handleDeleteLancamento = (id: string) => {
-    setLancamentos(prev => prev.filter(lancamento => lancamento.id !== id));
+  const handleDeleteLancamento = async (id: string) => {
+    await deleteLancamento(id);
     toast({
       title: "Lançamento excluído",
       description: "O lançamento foi excluído com sucesso.",

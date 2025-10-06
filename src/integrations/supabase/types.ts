@@ -119,6 +119,42 @@ export type Database = {
         }
         Relationships: []
       }
+      lancamentos_professores: {
+        Row: {
+          created_at: string
+          data: string
+          descricao: string
+          id: string
+          id_ct: string
+          professor_id: string
+          tipo: string
+          updated_at: string
+          valor: number
+        }
+        Insert: {
+          created_at?: string
+          data?: string
+          descricao: string
+          id?: string
+          id_ct: string
+          professor_id: string
+          tipo: string
+          updated_at?: string
+          valor?: number
+        }
+        Update: {
+          created_at?: string
+          data?: string
+          descricao?: string
+          id?: string
+          id_ct?: string
+          professor_id?: string
+          tipo?: string
+          updated_at?: string
+          valor?: number
+        }
+        Relationships: []
+      }
       mensalidades: {
         Row: {
           aluno_id: string | null

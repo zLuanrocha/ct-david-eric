@@ -71,6 +71,16 @@ export interface Professor {
   id_ct: string;
 }
 
+export interface Lancamento {
+  id: string;
+  professorId: string;
+  tipo: "receita" | "desconto";
+  descricao: string;
+  valor: number;
+  data: string;
+  id_ct: string;
+}
+
 export interface DashboardStats {
   totalAlunos: number;
   totalAlunosTrend?: { value: number; up: boolean };

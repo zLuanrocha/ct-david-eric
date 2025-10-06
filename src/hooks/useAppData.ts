@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { Turma, Aluno, Mensalidade, ProdutoVendido, Professor, DashboardStats } from '@/types';
+import { Turma, Aluno, Mensalidade, ProdutoVendido, Professor, DashboardStats, Lancamento } from '@/types';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -14,6 +14,7 @@ export function useAppData() {
   const [professores, setProfessores] = useState<Professor[]>([]);
   const [mensalidades, setMensalidades] = useState<Mensalidade[]>([]);
   const [produtosVendidos, setProdutosVendidos] = useState<ProdutoVendido[]>([]);
+  const [lancamentos, setLancamentos] = useState<Lancamento[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Carregar dados do Supabase
@@ -30,13 +31,15 @@ export function useAppData() {
           { data: turmasData },
           { data: alunosData },
           { data: mensalidadesData },
-          { data: produtosData }
+          { data: produtosData },
+          { data: lancamentosData }
         ] = await Promise.all([
           supabase.from('professores').select('*'),
           supabase.from('turmas').select('*'),
           supabase.from('alunos').select('*'),
           supabase.from('mensalidades').select('*'),
-          supabase.from('produtos_vendidos').select('*')
+          supabase.from('produtos_vendidos').select('*'),
+          supabase.from('lancamentos_professores').select('*')
         ]);
 
         // Mapear dados para o formato esperado
@@ -124,6 +127,19 @@ export function useAppData() {
             id_ct: p.id_ct
           }));
           setProdutosVendidos(produtosMapped);
+        }
+
+        if (lancamentosData) {
+          const lancamentosMapped = lancamentosData.map((l: any) => ({
+            id: l.id,
+            professorId: l.professor_id,
+            tipo: l.tipo as "receita" | "desconto",
+            descricao: l.descricao,
+            valor: Number(l.valor),
+            data: l.data,
+            id_ct: l.id_ct
+          }));
+          setLancamentos(lancamentosMapped);
         }
 
       } catch (error) {
@@ -723,12 +739,67 @@ export function useAppData() {
     return alunos.filter(aluno => aluno.turmaId === turmaId && aluno.status === 'Ativo').length;
   };
 
+  const addLancamento = async (lancamentoData: Omit<Lancamento, 'id' | 'id_ct'>) => {
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("lancamentos_professores")
+        .insert([{
+          professor_id: lancamentoData.professorId,
+          tipo: lancamentoData.tipo,
+          descricao: lancamentoData.descricao,
+          valor: lancamentoData.valor,
+          data: lancamentoData.data,
+          id_ct: 'ct1',
+        }])
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      if (data) {
+        const newLancamento: Lancamento = {
+          id: data.id,
+          professorId: data.professor_id,
+          tipo: data.tipo as "receita" | "desconto",
+          descricao: data.descricao,
+          valor: Number(data.valor),
+          data: data.data,
+          id_ct: data.id_ct,
+        };
+
+        setLancamentos(prev => [...prev, newLancamento]);
+      }
+    } catch (error) {
+      console.error("Erro ao adicionar lançamento:", error);
+    }
+  };
+
+  const deleteLancamento = async (id: string) => {
+    if (!user) return;
+
+    try {
+      const { error } = await supabase
+        .from("lancamentos_professores")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+
+      setLancamentos(prev => prev.filter((lancamento) => lancamento.id !== id));
+    } catch (error) {
+      console.error("Erro ao excluir lançamento:", error);
+    }
+  };
+
   return {
     turmas,
     alunos,
     professores,
     mensalidades,
     produtosVendidos,
+    lancamentos,
     loading,
     getDashboardStats,
     getFaturamentoMensal,
@@ -744,6 +815,8 @@ export function useAppData() {
     registrarPagamento,
     updateMensalidade,
     deleteMensalidade,
+    addLancamento,
+    deleteLancamento,
     getAlunosMatriculadosPorTurma,
     setTurmas,
     setAlunos,
