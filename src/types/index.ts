@@ -31,6 +31,8 @@ export interface Aluno {
   status: "Ativo" | "Inativo";
   dataCadastro: string;
   id_ct: string;
+  dataInativacao?: string;
+  dataRetornoAtivo?: string;
 }
 
 export interface Mensalidade {

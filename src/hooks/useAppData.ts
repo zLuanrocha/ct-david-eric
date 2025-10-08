@@ -93,6 +93,8 @@ export function useAppData() {
             status: a.status as "Ativo" | "Inativo",
             graduacao: a.graduacao,
             dataCadastro: a.data_cadastro,
+            dataInativacao: a.data_inativacao,
+            dataRetornoAtivo: a.data_retorno_ativo,
             id_ct: a.id_ct
           }));
           setAlunos(alunosMapped);
@@ -428,6 +430,8 @@ export function useAppData() {
           telefone: aluno.telefone,
           status: aluno.status as "Ativo" | "Inativo",
           graduacao: aluno.graduacao,
+          data_inativacao: aluno.dataInativacao,
+          data_retorno_ativo: aluno.dataRetornoAtivo,
           id_ct: 'ct1'
         })
         .select()
@@ -452,6 +456,8 @@ export function useAppData() {
           status: data.status as "Ativo" | "Inativo",
           graduacao: data.graduacao,
           dataCadastro: data.data_cadastro,
+          dataInativacao: data.data_inativacao,
+          dataRetornoAtivo: data.data_retorno_ativo,
           id_ct: data.id_ct
         };
         setAlunos(prev => [...prev, newAluno]);
@@ -569,6 +575,23 @@ export function useAppData() {
       const alunoAtual = alunos.find(a => a.id === alunoId);
       if (!alunoAtual) return;
       
+      // Atualizar valores de mensalidades futuras se mudou o valor
+      if (updates.valorMensalidade && updates.valorMensalidade !== alunoAtual.valorMensalidade) {
+        const hoje = new Date();
+        const mesAtual = hoje.getMonth() + 1;
+        const anoAtual = hoje.getFullYear();
+        
+        await supabase
+          .from('mensalidades')
+          .update({ 
+            valor: updates.valorMensalidade,
+            valor_final: updates.valorMensalidade 
+          })
+          .eq('aluno_id', alunoId)
+          .eq('status_pagamento', 'Pendente')
+          .or(`ano.gt.${anoAtual},and(ano.eq.${anoAtual},mes.gt.${mesAtual})`);
+      }
+
       const dbUpdates: any = {};
       if (updates.nome) dbUpdates.nome = updates.nome;
       if (updates.dataNascimento) dbUpdates.data_nascimento = updates.dataNascimento;
@@ -583,6 +606,8 @@ export function useAppData() {
       if (updates.telefone) dbUpdates.telefone = updates.telefone;
       if (updates.status) dbUpdates.status = updates.status;
       if (updates.graduacao) dbUpdates.graduacao = updates.graduacao;
+      if (updates.dataInativacao) dbUpdates.data_inativacao = updates.dataInativacao;
+      if (updates.dataRetornoAtivo) dbUpdates.data_retorno_ativo = updates.dataRetornoAtivo;
 
       const { error } = await supabase
         .from('alunos')
@@ -597,19 +622,19 @@ export function useAppData() {
 
       // Verificar mudanças de status
       if (updates.status && alunoAtual.status !== updates.status) {
-        const dataHoje = new Date().toISOString().split('T')[0];
-        
         if (updates.status === 'Inativo') {
-          // Deletar todas as mensalidades pendentes futuras
-          await deletarMensalidadesFuturas(alunoId, dataHoje);
+          // Deletar mensalidades futuras a partir da data de inativação
+          const dataInativacao = updates.dataInativacao || new Date().toISOString().split('T')[0];
+          await deletarMensalidadesFuturas(alunoId, dataInativacao);
         } else if (updates.status === 'Ativo') {
-          // Recriar mensalidades recorrentes a partir de hoje
+          // Recriar mensalidades recorrentes a partir da data de retorno
           const alunoAtualizado = { ...alunoAtual, ...updates };
+          const dataRetorno = updates.dataRetornoAtivo || new Date().toISOString().split('T')[0];
           await criarMensalidadesRecorrentes(
             alunoId,
             alunoAtualizado.nome,
             alunoAtualizado.valorMensalidade,
-            dataHoje,
+            dataRetorno,
             12
           );
         }

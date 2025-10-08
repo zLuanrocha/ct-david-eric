@@ -30,14 +30,19 @@ const MESES = [
 ];
 
 export default function Mensalidades() {
+  const currentYear = new Date().getFullYear();
   const [searchTerm, setSearchTerm] = useState("");
   const [filtroStatus, setFiltroStatus] = useState("Todos");
   const [filtroMes, setFiltroMes] = useState("0");
+  const [filtroAno, setFiltroAno] = useState(currentYear.toString());
   const [isAddingPagamento, setIsAddingPagamento] = useState(false);
   const [editingMensalidade, setEditingMensalidade] = useState<Mensalidade | null>(null);
   const [selectedAlunoForPayment, setSelectedAlunoForPayment] = useState<Aluno | null>(null);
   const { alunos, mensalidades, loading, registrarPagamento, updateMensalidade, deleteMensalidade } = useAppData();
   const { toast } = useToast();
+  
+  // Anos disponíveis (últimos 3 anos + próximos 2)
+  const anosDisponiveis = Array.from({ length: 6 }, (_, i) => currentYear - 3 + i);
 
   // Filtros reativos com useMemo para otimização
   const filteredMensalidades = useMemo(() => {
@@ -58,10 +63,13 @@ export default function Mensalidades() {
           true : 
           mensalidade.mes === parseInt(filtroMes);
         
-        return nomeMatch && statusMatch && mesMatch;
+        // Filtro por ano
+        const anoMatch = mensalidade.ano === parseInt(filtroAno);
+        
+        return nomeMatch && statusMatch && mesMatch && anoMatch;
       })
       .sort((a, b) => new Date(b.dataVencimento).getTime() - new Date(a.dataVencimento).getTime());
-  }, [mensalidades, searchTerm, filtroStatus, filtroMes]);
+  }, [mensalidades, searchTerm, filtroStatus, filtroMes, filtroAno]);
 
   // Resumo financeiro reativo
   const resumoFinanceiro = useMemo(() => {
@@ -78,16 +86,35 @@ export default function Mensalidades() {
     };
   }, [filteredMensalidades]);
 
-  const handleSubmitPagamento = (pagamentoData: any) => {
-    registrarPagamento(`${pagamentoData.alunoId}-${pagamentoData.mes}-${pagamentoData.ano}`, pagamentoData.formaPagamento);
-    
-    toast({
-      title: "✅ Pagamento registrado com sucesso!",
-      description: `Mensalidade de ${pagamentoData.mes}/${pagamentoData.ano} registrada para o aluno.`,
-    });
-    
-    setIsAddingPagamento(false);
-    setSelectedAlunoForPayment(null);
+  const handleSubmitPagamento = async (pagamentoData: any) => {
+    try {
+      // Buscar a mensalidade existente
+      const mensalidadeExistente = mensalidades.find(m => 
+        m.alunoId === pagamentoData.alunoId && 
+        m.mes === pagamentoData.mes && 
+        m.ano === pagamentoData.ano
+      );
+
+      if (mensalidadeExistente) {
+        // Se existe, apenas registrar o pagamento
+        await registrarPagamento(mensalidadeExistente.id, pagamentoData.formaPagamento);
+      }
+      
+      toast({
+        title: "✅ Pagamento registrado com sucesso!",
+        description: `Mensalidade de ${pagamentoData.mes}/${pagamentoData.ano} registrada para o aluno.`,
+      });
+      
+      setIsAddingPagamento(false);
+      setSelectedAlunoForPayment(null);
+    } catch (error) {
+      console.error('Erro ao registrar pagamento:', error);
+      toast({
+        title: "Erro ao registrar pagamento",
+        description: "Ocorreu um erro ao salvar o pagamento. Tente novamente.",
+        variant: "destructive"
+      });
+    }
   };
 
   const handleUpdateMensalidade = (mensalidadeData: Partial<Mensalidade>) => {
@@ -266,6 +293,26 @@ export default function Mensalidades() {
                           className="text-ctdavid-white hover:bg-ctdavid-gray/20"
                         >
                           {mes.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Filtro de ano */}
+                <div className="w-full md:w-32">
+                  <Select value={filtroAno} onValueChange={setFiltroAno}>
+                    <SelectTrigger className="bg-ctdavid-black/50 border-ctdavid-gray/20 text-ctdavid-white">
+                      <SelectValue placeholder="Ano" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-ctdavid-black border-ctdavid-gray/20">
+                      {anosDisponiveis.map((ano) => (
+                        <SelectItem 
+                          key={ano} 
+                          value={ano.toString()}
+                          className="text-ctdavid-white hover:bg-ctdavid-gray/20"
+                        >
+                          {ano}
                         </SelectItem>
                       ))}
                     </SelectContent>

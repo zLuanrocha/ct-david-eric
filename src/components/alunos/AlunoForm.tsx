@@ -25,7 +25,9 @@ const formSchema = z.object({
   email: z.string().email({ message: "Email inválido." }).optional().or(z.literal("")),
   telefone: z.string().optional(),
   graduacao: z.string().optional(),
-  status: z.enum(["Ativo", "Inativo"])
+  status: z.enum(["Ativo", "Inativo"]),
+  dataInativacao: z.string().optional(),
+  dataRetornoAtivo: z.string().optional()
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -51,8 +53,11 @@ export function AlunoForm({ initialData, professores, turmas, onSubmit, onCancel
       email: initialData?.email || '',
       telefone: initialData?.telefone || '',
       graduacao: initialData?.graduacao || '',
-      status: initialData?.status || 'Ativo'
-    }
+      status: initialData?.status || 'Ativo',
+      dataInativacao: initialData?.dataInativacao || '',
+      dataRetornoAtivo: initialData?.dataRetornoAtivo || ''
+    },
+    mode: 'onChange' // Adiciona validação contínua para preservar dados
   });
 
   // Auto-preencher professor quando turma for selecionada
@@ -88,11 +93,16 @@ export function AlunoForm({ initialData, professores, turmas, onSubmit, onCancel
       email: values.email || undefined,
       telefone: values.telefone || undefined,
       graduacao: values.graduacao || undefined,
-      status: values.status
+      status: values.status,
+      dataInativacao: values.dataInativacao || undefined,
+      dataRetornoAtivo: values.dataRetornoAtivo || undefined
     };
     
     onSubmit(alunoData);
   };
+
+  // Observa mudanças no status para mostrar/ocultar campos de data
+  const watchStatus = form.watch('status');
 
   return (
     <Form {...form}>
@@ -236,6 +246,38 @@ export function AlunoForm({ initialData, professores, turmas, onSubmit, onCancel
               </FormItem>
             )}
           />
+          
+          {watchStatus === 'Inativo' && (
+            <FormField
+              control={form.control}
+              name="dataInativacao"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Data de Inativação</FormLabel>
+                  <FormControl>
+                    <Input {...field} type="date" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
+          
+          {watchStatus === 'Ativo' && initialData?.status === 'Inativo' && (
+            <FormField
+              control={form.control}
+              name="dataRetornoAtivo"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Data de Retorno (Reativação)</FormLabel>
+                  <FormControl>
+                    <Input {...field} type="date" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
           
           <FormField
             control={form.control}

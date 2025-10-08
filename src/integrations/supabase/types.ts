@@ -18,8 +18,10 @@ export type Database = {
         Row: {
           created_at: string
           data_cadastro: string
+          data_inativacao: string | null
           data_matricula: string
           data_nascimento: string
+          data_retorno_ativo: string | null
           email: string | null
           graduacao: string | null
           id: string
@@ -38,8 +40,10 @@ export type Database = {
         Insert: {
           created_at?: string
           data_cadastro?: string
+          data_inativacao?: string | null
           data_matricula?: string
           data_nascimento: string
+          data_retorno_ativo?: string | null
           email?: string | null
           graduacao?: string | null
           id?: string
@@ -58,8 +62,10 @@ export type Database = {
         Update: {
           created_at?: string
           data_cadastro?: string
+          data_inativacao?: string | null
           data_matricula?: string
           data_nascimento?: string
+          data_retorno_ativo?: string | null
           email?: string | null
           graduacao?: string | null
           id?: string
