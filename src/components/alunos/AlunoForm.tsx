@@ -17,7 +17,7 @@ import { Aluno, Professor, Turma } from "@/types";
 
 const formSchema = z.object({
   nome: z.string().min(2, { message: "Nome deve ter pelo menos 2 caracteres." }),
-  dataNascimento: z.string().min(1, { message: "Data de nascimento é obrigatória." }),
+  dataNascimento: z.string().optional(),
   dataMatricula: z.string().min(1, { message: "Data de matrícula é obrigatória." }),
   professorId: z.string().min(1, { message: "Professor é obrigatório." }),
   turmaId: z.string().min(1, { message: "Turma é obrigatória." }),
@@ -127,7 +127,7 @@ export function AlunoForm({ initialData, professores, turmas, onSubmit, onCancel
             name="dataNascimento"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Data de Nascimento</FormLabel>
+                <FormLabel>Data de Nascimento (opcional)</FormLabel>
                 <FormControl>
                   <Input {...field} type="date" />
                 </FormControl>
