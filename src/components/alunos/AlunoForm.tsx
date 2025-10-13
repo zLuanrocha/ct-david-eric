@@ -57,7 +57,9 @@ export function AlunoForm({ initialData, professores, turmas, onSubmit, onCancel
       dataInativacao: initialData?.dataInativacao || '',
       dataRetornoAtivo: initialData?.dataRetornoAtivo || ''
     },
-    mode: 'onChange' // Adiciona validação contínua para preservar dados
+    mode: 'all', // Validação contínua em todos os eventos (change, blur, submit)
+    shouldUnregister: false, // Mantém os valores dos campos mesmo quando não são renderizados
+    shouldFocusError: true
   });
 
   // Auto-preencher professor quando turma for selecionada

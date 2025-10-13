@@ -59,7 +59,8 @@ export function ImportDialog({
     setStep('preview');
   };
 
-  const handleImportConfirm = (result: ImportResult) => {
+  const handleImportConfirm = (result: ImportResult, alunosToImport: Omit<Aluno, 'id' | 'id_ct' | 'dataCadastro'>[]) => {
+    onImport(alunosToImport);
     setImportResult(result);
     setStep('results');
   };

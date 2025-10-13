@@ -14,7 +14,7 @@ interface ImportPreviewProps {
   professores: Professor[];
   turmas: Turma[];
   existingAlunos: Aluno[];
-  onImportConfirm: (result: ImportResult) => void;
+  onImportConfirm: (result: ImportResult, alunosToImport: Omit<Aluno, 'id' | 'id_ct' | 'dataCadastro'>[]) => void;
   onBack: () => void;
 }
 
@@ -294,10 +294,8 @@ export function ImportPreview({
         }
       };
 
-      // Simular importação
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      onImportConfirm(result);
+      // Passar os alunos processados para o componente pai
+      onImportConfirm(result, alunosToImport);
     } catch (error) {
       console.error('Erro na importação:', error);
     } finally {

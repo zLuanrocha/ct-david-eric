@@ -327,13 +327,33 @@ export function useAppData() {
     alunoNome: string, 
     valorMensalidade: number, 
     dataInicio: string,
-    mesesAFrente: number = 12
+    mesesAFrente: number = 12,
+    criarPrimeiraPaga: boolean = true
   ) => {
     try {
-      const dataInicialVencimento = new Date(dataInicio);
-      dataInicialVencimento.setMonth(dataInicialVencimento.getMonth() + 1);
-      
+      const dataMatricula = new Date(dataInicio);
       const mensalidadesParaInserir = [];
+      
+      // Primeira mensalidade - mês da matrícula, já paga
+      if (criarPrimeiraPaga) {
+        mensalidadesParaInserir.push({
+          aluno_id: alunoId,
+          aluno_nome: alunoNome,
+          mes: dataMatricula.getMonth() + 1,
+          ano: dataMatricula.getFullYear(),
+          valor: valorMensalidade,
+          valor_final: valorMensalidade,
+          status_pagamento: 'Pago',
+          data_pagamento: dataInicio,
+          data_vencimento: dataInicio,
+          forma_pagamento: 'Matrícula',
+          id_ct: 'ct1'
+        });
+      }
+      
+      // Mensalidades futuras (a partir do mês seguinte)
+      const dataInicialVencimento = new Date(dataMatricula);
+      dataInicialVencimento.setMonth(dataInicialVencimento.getMonth() + 1);
       
       for (let i = 0; i < mesesAFrente; i++) {
         const dataVencimento = new Date(dataInicialVencimento);
@@ -469,7 +489,8 @@ export function useAppData() {
             data.nome, 
             aluno.valorMensalidade, 
             aluno.dataMatricula,
-            12 // Criar 12 meses de mensalidades
+            12, // Criar 12 meses de mensalidades
+            true // Criar primeira mensalidade como paga
           );
         }
       }
