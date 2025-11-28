@@ -5,6 +5,7 @@ import { RecentPayments } from "@/components/dashboard/RecentPayments";
 import { ModalidadesChart } from "@/components/dashboard/ModalidadesChart";
 import { FaturamentoChart } from "@/components/dashboard/FaturamentoChart";
 import { VendasLojaChart } from "@/components/dashboard/VendasLojaChart";
+import { Aniversariantes } from "@/components/dashboard/Aniversariantes";
 import { Layout } from "@/components/layout/Layout";
 import { useAppData } from "@/hooks/useAppData";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -166,6 +167,11 @@ export default function Dashboard() {
         </div>
 
         <RecentPayments />
+      </div>
+
+      {/* Terceiro bloco - Aniversariantes */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <Aniversariantes alunos={alunos} mesAtual={filtroMes} />
       </div>
       
       {/* Mensalidades atrasadas */}
