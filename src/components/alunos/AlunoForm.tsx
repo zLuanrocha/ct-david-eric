@@ -2,6 +2,7 @@
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -14,6 +15,8 @@ import {
 } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Aluno, Professor, Turma } from "@/types";
+
+const FORM_STORAGE_KEY = 'aluno_form_draft';
 
 const formSchema = z.object({
   nome: z.string().min(2, { message: "Nome deve ter pelo menos 2 caracteres." }),
@@ -41,26 +44,57 @@ interface AlunoFormProps {
 }
 
 export function AlunoForm({ initialData, professores, turmas, onSubmit, onCancel }: AlunoFormProps) {
+  // Recuperar dados do sessionStorage se não for edição
+  const getStoredValues = useCallback(() => {
+    if (initialData) return null;
+    try {
+      const stored = sessionStorage.getItem(FORM_STORAGE_KEY);
+      if (stored) {
+        return JSON.parse(stored);
+      }
+    } catch (e) {
+      console.error('Erro ao recuperar dados salvos:', e);
+    }
+    return null;
+  }, [initialData]);
+
+  const storedValues = getStoredValues();
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      nome: initialData?.nome || '',
-      dataNascimento: initialData?.dataNascimento || '',
-      dataMatricula: initialData?.dataMatricula || new Date().toISOString().split('T')[0],
-      professorId: initialData?.professorId || '',
-      turmaId: initialData?.turmaId || '',
-      valorMensalidade: initialData?.valorMensalidade || 120,
-      email: initialData?.email || '',
-      telefone: initialData?.telefone || '',
-      graduacao: initialData?.graduacao || '',
-      status: initialData?.status || 'Ativo',
-      dataInativacao: initialData?.dataInativacao || '',
-      dataRetornoAtivo: initialData?.dataRetornoAtivo || ''
+      nome: storedValues?.nome || initialData?.nome || '',
+      dataNascimento: storedValues?.dataNascimento || initialData?.dataNascimento || '',
+      dataMatricula: storedValues?.dataMatricula || initialData?.dataMatricula || new Date().toISOString().split('T')[0],
+      professorId: storedValues?.professorId || initialData?.professorId || '',
+      turmaId: storedValues?.turmaId || initialData?.turmaId || '',
+      valorMensalidade: storedValues?.valorMensalidade || initialData?.valorMensalidade || 120,
+      email: storedValues?.email || initialData?.email || '',
+      telefone: storedValues?.telefone || initialData?.telefone || '',
+      graduacao: storedValues?.graduacao || initialData?.graduacao || '',
+      status: storedValues?.status || initialData?.status || 'Ativo',
+      dataInativacao: storedValues?.dataInativacao || initialData?.dataInativacao || '',
+      dataRetornoAtivo: storedValues?.dataRetornoAtivo || initialData?.dataRetornoAtivo || ''
     },
-    mode: 'all', // Validação contínua em todos os eventos (change, blur, submit)
-    shouldUnregister: false, // Mantém os valores dos campos mesmo quando não são renderizados
+    mode: 'all',
+    shouldUnregister: false,
     shouldFocusError: true
   });
+
+  // Salvar dados no sessionStorage a cada alteração (apenas para novo cadastro)
+  useEffect(() => {
+    if (initialData) return; // Não salvar se estiver editando
+    
+    const subscription = form.watch((values) => {
+      try {
+        sessionStorage.setItem(FORM_STORAGE_KEY, JSON.stringify(values));
+      } catch (e) {
+        console.error('Erro ao salvar dados:', e);
+      }
+    });
+    
+    return () => subscription.unsubscribe();
+  }, [form, initialData]);
 
   // Auto-preencher professor quando turma for selecionada
   const handleTurmaChange = (turmaId: string) => {
@@ -100,7 +134,16 @@ export function AlunoForm({ initialData, professores, turmas, onSubmit, onCancel
       dataRetornoAtivo: values.dataRetornoAtivo || undefined
     };
     
+    // Limpar sessionStorage após salvar com sucesso
+    sessionStorage.removeItem(FORM_STORAGE_KEY);
+    
     onSubmit(alunoData);
+  };
+
+  // Limpar sessionStorage ao cancelar
+  const handleCancel = () => {
+    sessionStorage.removeItem(FORM_STORAGE_KEY);
+    onCancel();
   };
 
   // Observa mudanças no status para mostrar/ocultar campos de data
@@ -325,7 +368,7 @@ export function AlunoForm({ initialData, professores, turmas, onSubmit, onCancel
         </div>
         
         <div className="flex justify-end gap-3 pt-2">
-          <Button variant="outline" onClick={onCancel} type="button">
+          <Button variant="outline" onClick={handleCancel} type="button">
             Cancelar
           </Button>
           <Button type="submit" className="bg-ctdavid-red hover:bg-ctdavid-red/90">
