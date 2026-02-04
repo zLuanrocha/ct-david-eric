@@ -20,9 +20,9 @@ const FORM_STORAGE_KEY = 'aluno_form_draft';
 
 const formSchema = z.object({
   nome: z.string().min(2, { message: "Nome deve ter pelo menos 2 caracteres." }),
-  dataNascimento: z.string().optional(),
+  dataNascimento: z.string().optional().or(z.literal("")),
   dataMatricula: z.string().min(1, { message: "Data de matrícula é obrigatória." }),
-  professorId: z.string().min(1, { message: "Professor é obrigatório." }),
+  professorId: z.string().optional(),
   turmaId: z.string().min(1, { message: "Turma é obrigatória." }),
   valorMensalidade: z.coerce.number().min(0, { message: "Valor deve ser maior que zero." }),
   email: z.string().email({ message: "Email inválido." }).optional().or(z.literal("")),
@@ -102,9 +102,7 @@ export function AlunoForm({ initialData, professores, turmas, onSubmit, onCancel
     if (turma) {
       // Se a turma tem múltiplos professores, usa o primeiro
       const professorId = turma.professoresIds?.[0] || turma.professorId;
-      if (professorId) {
-        form.setValue('professorId', professorId);
-      }
+      form.setValue('professorId', professorId || '');
     }
     form.setValue('turmaId', turmaId);
   };
@@ -195,30 +193,6 @@ export function AlunoForm({ initialData, professores, turmas, onSubmit, onCancel
             )}
           />
           
-          <FormField
-            control={form.control}
-            name="professorId"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Professor</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Selecione um professor" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {professores.filter(p => p.status === 'Ativo').map((professor) => (
-                      <SelectItem key={professor.id} value={professor.id}>
-                        {professor.nome} - {professor.especialidade}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
           
           <FormField
             control={form.control}
