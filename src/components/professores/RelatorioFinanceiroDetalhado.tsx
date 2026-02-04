@@ -174,28 +174,28 @@ export function RelatorioFinanceiroDetalhado({ professors, lancamentos }: Relato
               </TableHeader>
               <TableBody>
                 {/* RECEITAS */}
-                <TableRow className="bg-green-50 dark:bg-green-900/20">
-                  <TableCell className="font-bold text-green-700 dark:text-green-300" colSpan={2}>
+                <TableRow className="bg-white">
+                  <TableCell className="font-bold text-green-700" colSpan={2}>
                     RECEITAS
                   </TableCell>
                 </TableRow>
                 
                 {/* Receitas por turma */}
                 {Object.entries(relatorio.receitasPorTurma).map(([turmaId, turmaData]) => (
-                  <TableRow key={turmaId} className="bg-green-25 dark:bg-green-900/10">
+                  <TableRow key={turmaId} className="bg-white">
                     <TableCell className="pl-6">
                       <div>
-                        <div className="font-medium text-green-600 dark:text-green-400">
+                        <div className="font-medium text-green-600">
                           {turmaData.nome}
                         </div>
                         {turmaData.quantidadeAlunos > 0 && (
-                          <div className="text-xs text-ctdavid-gray mt-1">
+                          <div className="text-xs text-gray-500 mt-1">
                             {turmaData.quantidadeAlunos} aluno{turmaData.quantidadeAlunos !== 1 ? 's' : ''}
                           </div>
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="text-right text-green-600 dark:text-green-400">
+                    <TableCell className="text-right text-green-600">
                       R$ {turmaData.valor.toFixed(2)}
                     </TableCell>
                   </TableRow>
@@ -203,22 +203,22 @@ export function RelatorioFinanceiroDetalhado({ professors, lancamentos }: Relato
 
                 {/* Receitas administrativas */}
                 {relatorio.lancamentosReceita.map((lancamento) => (
-                  <TableRow key={lancamento.id} className="bg-green-25 dark:bg-green-900/10">
-                    <TableCell className="pl-6 text-green-600 dark:text-green-400">
+                  <TableRow key={lancamento.id} className="bg-white">
+                    <TableCell className="pl-6 text-green-600">
                       Administrativo - {lancamento.descricao}
                     </TableCell>
-                    <TableCell className="text-right text-green-600 dark:text-green-400">
+                    <TableCell className="text-right text-green-600">
                       R$ {lancamento.valor.toFixed(2)}
                     </TableCell>
                   </TableRow>
                 ))}
 
                 {/* Total Receitas */}
-                <TableRow className="bg-green-100 dark:bg-green-900/30">
-                  <TableCell className="font-bold text-green-700 dark:text-green-300">
+                <TableRow className="bg-white">
+                  <TableCell className="font-bold text-green-700">
                     TOTAL RECEITAS
                   </TableCell>
-                  <TableCell className="text-right font-bold text-green-700 dark:text-green-300">
+                  <TableCell className="text-right font-bold text-green-700">
                     R$ {relatorio.totalReceitas.toFixed(2)}
                   </TableCell>
                 </TableRow>
