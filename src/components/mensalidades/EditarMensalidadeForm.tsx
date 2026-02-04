@@ -49,12 +49,19 @@ export function EditarMensalidadeForm({ mensalidade, onSubmit, onCancel }: Edita
   const valorFinal = (watchedValues[0] || 0) - (watchedValues[1] || 0);
 
   const handleSubmit = (values: FormValues) => {
+    // Extrai mês e ano da nova data de vencimento
+    const dataVencimentoDate = new Date(values.dataVencimento + 'T00:00:00');
+    const novoMes = dataVencimentoDate.getMonth() + 1; // getMonth() retorna 0-11
+    const novoAno = dataVencimentoDate.getFullYear();
+
     const updatedData: Partial<Mensalidade> = {
       valor: values.valor,
       desconto: values.desconto,
       valorFinal: valorFinal,
       statusPagamento: values.statusPagamento,
       dataVencimento: values.dataVencimento,
+      mes: novoMes,
+      ano: novoAno,
     };
 
     if (values.statusPagamento === 'Pago') {
